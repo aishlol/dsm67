@@ -206,15 +206,12 @@ def launch_app_window(url):
 
 
 def main():
-    server = ThreadingHTTPServer(("127.0.0.1", 0), IDEHandler)
-    port = server.server_address[1]
-    url = f"http://127.0.0.1:{port}/"
+    port = int(os.environ.get("PORT", "10000"))
 
-    print(f"MicroDebug 8086 Studio running at {url}")
-    print("Press Ctrl+C in this console to stop the server.")
+    server = ThreadingHTTPServer(("0.0.0.0", port), IDEHandler)
 
-    if "--no-browser" not in sys.argv:
-        threading.Timer(0.35, lambda: launch_app_window(url)).start()
+    print(f"MicroDebug 8086 Studio running on port {port}")
+    print("Server is ready.")
 
     try:
         server.serve_forever()
@@ -222,6 +219,7 @@ def main():
         pass
     finally:
         server.server_close()
+
 
 
 if __name__ == "__main__":
