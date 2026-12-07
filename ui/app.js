@@ -1,123 +1,173 @@
 /* =====================================================================
-   MicroDebug 8086 — Professional White & Blue Assembly IDE Frontend
+   MicroDebug 8086 — Frontend IDE, Syllabus Practicals & PDF Export
    ===================================================================== */
 
+const SYLLABUS_HEADER = {
+  institute: "Vishwakarma Institute of Technology",
+  department: "Computer Science & Engineering (Artificial Intelligence) - AY 2026-27",
+  docRef: "Issue 01: Rev No. 00: Dt. 01/08/22 | Page 32",
+};
+
+const SYLLABUS_PRACTICALS = [
+  {
+    id: "8",
+    shortTitle: "Accept & Display 5x 64-bit Hex Numbers",
+    ps: "Write an X86/64 ALP to accept five 64 bit Hexadecimal numbers from user and store them in an array and display the accepted numbers.",
+  },
+  {
+    id: "9",
+    shortTitle: "Accept String & Display Length",
+    ps: "Write an X86/64 ALP to accept a string and to display its length.",
+  },
+  {
+    id: "10",
+    shortTitle: "Largest of Byte / Word / Dword / 64-bit Numbers",
+    ps: "Write an X86/64 ALP to find the largest of given Byte/Word/Dword/64-bit numbers.",
+  },
+  {
+    id: "11",
+    shortTitle: "Switch-Case 64-bit Hex Arithmetic (+, -, *, /)",
+    ps: "Write a switch case driven X86/64 ALP to perform 64-bit hexadecimal arithmetic operations (+,-,*, /) using suitable macros. Define procedure for each operation.",
+  },
+  {
+    id: "12",
+    shortTitle: "Count Positive & Negative Numbers in Array",
+    ps: "Write an X86/64 ALP to count number of positive and negative numbers from the array.",
+  },
+  {
+    id: "13",
+    shortTitle: "4-Digit Hex <-> 5-Digit BCD Menu Converter",
+    ps: "Write X86/64 ALP to convert 4-digit Hex number into its equivalent BCD number and 5-digit BCD number into its equivalent HEX number. Make your program user friendly to accept the choice from user for: (a) HEX to BCD b) BCD to HEX (c) EXIT",
+  },
+];
+
 const INSTRUCTION_DOCS = [
-  { name: "MOV", cat: "Transfer", syntax: "MOV dst, src", flags: "None", desc: "Copy 8/16-bit value from src to dst." },
-  { name: "XCHG", cat: "Transfer", syntax: "XCHG op1, op2", flags: "None", desc: "Exchange contents of two registers or reg/mem." },
-  { name: "LEA", cat: "Transfer", syntax: "LEA reg16, mem", flags: "None", desc: "Load effective offset address into reg16." },
-  { name: "PUSH", cat: "Stack", syntax: "PUSH src16", flags: "None", desc: "Decrement SP by 2 and push 16-bit word onto stack." },
-  { name: "POP", cat: "Stack", syntax: "POP dst16", flags: "None", desc: "Pop 16-bit word from [SS:SP] into dst16." },
-  { name: "PUSHF", cat: "Stack", syntax: "PUSHF", flags: "None", desc: "Push 16-bit FLAGS register onto stack." },
-  { name: "POPF", cat: "Stack", syntax: "POPF", flags: "All", desc: "Pop top of stack into FLAGS register." },
-  { name: "IN", cat: "I/O", syntax: "IN AL|AX, port", flags: "None", desc: "Read from I/O port (00h = DIP switches)." },
-  { name: "OUT", cat: "I/O", syntax: "OUT port, AL|AX", flags: "None", desc: "Write to I/O port (01h = LEDs, 02h = 7-Seg)." },
+  { name: "SYSCALL", cat: "Linux x64", syntax: "SYSCALL", flags: "RCX,R11", desc: "x86-64 Linux syscall: RAX=0 read, RAX=1 write, RAX=60 exit (RDI,RSI,RDX)." },
+  { name: "INT", cat: "Interrupt", syntax: "INT 80H / 21H", flags: "IF,TF", desc: "Linux 32-bit (INT 80h: EAX=1 exit, 3 read, 4 write) or DOS (INT 21h)." },
+  { name: "MOV", cat: "Transfer", syntax: "MOV dst, src", flags: "None", desc: "Copy 8/16/32/64-bit value from src to dst." },
+  { name: "MOVZX", cat: "Transfer", syntax: "MOVZX dst, src", flags: "None", desc: "Zero-extend 8/16-bit src into 16/32/64-bit dst." },
+  { name: "MOVSX", cat: "Transfer", syntax: "MOVSX dst, src", flags: "None", desc: "Sign-extend 8/16-bit src into 16/32/64-bit dst." },
+  { name: "LEA", cat: "Transfer", syntax: "LEA dst, [mem]", flags: "None", desc: "Load effective address into register." },
+  { name: "XCHG", cat: "Transfer", syntax: "XCHG op1, op2", flags: "None", desc: "Exchange contents of two operands." },
+  { name: "PUSH", cat: "Stack", syntax: "PUSH src", flags: "None", desc: "Push 16/64-bit value onto stack (RSP)." },
+  { name: "POP", cat: "Stack", syntax: "POP dst", flags: "None", desc: "Pop top of stack into dst." },
   { name: "ADD", cat: "Arithmetic", syntax: "ADD dst, src", flags: "CF,PF,AF,ZF,SF,OF", desc: "Add src to dst." },
-  { name: "ADC", cat: "Arithmetic", syntax: "ADC dst, src", flags: "CF,PF,AF,ZF,SF,OF", desc: "Add src + CF to dst." },
   { name: "SUB", cat: "Arithmetic", syntax: "SUB dst, src", flags: "CF,PF,AF,ZF,SF,OF", desc: "Subtract src from dst." },
-  { name: "SBB", cat: "Arithmetic", syntax: "SBB dst, src", flags: "CF,PF,AF,ZF,SF,OF", desc: "Subtract src + CF from dst." },
   { name: "INC", cat: "Arithmetic", syntax: "INC dst", flags: "PF,AF,ZF,SF,OF", desc: "Increment operand by 1 (preserves CF)." },
   { name: "DEC", cat: "Arithmetic", syntax: "DEC dst", flags: "PF,AF,ZF,SF,OF", desc: "Decrement operand by 1 (preserves CF)." },
-  { name: "NEG", cat: "Arithmetic", syntax: "NEG dst", flags: "CF,PF,AF,ZF,SF,OF", desc: "Two's complement negation (0 - dst)." },
   { name: "CMP", cat: "Arithmetic", syntax: "CMP op1, op2", flags: "CF,PF,AF,ZF,SF,OF", desc: "Compare op1 - op2 and update flags." },
-  { name: "MUL", cat: "Arithmetic", syntax: "MUL src", flags: "CF,OF", desc: "Unsigned multiply: AX = AL*src or DX:AX = AX*src." },
-  { name: "IMUL", cat: "Arithmetic", syntax: "IMUL src", flags: "CF,OF", desc: "Signed multiply." },
-  { name: "DIV", cat: "Arithmetic", syntax: "DIV src", flags: "Undef", desc: "Unsigned divide: AL=AX/src, AH=rem (8-bit) or AX=DX:AX/src, DX=rem." },
-  { name: "IDIV", cat: "Arithmetic", syntax: "IDIV src", flags: "Undef", desc: "Signed divide." },
-  { name: "CBW", cat: "Arithmetic", syntax: "CBW", flags: "None", desc: "Sign-extend AL into AX." },
-  { name: "CWD", cat: "Arithmetic", syntax: "CWD", flags: "None", desc: "Sign-extend AX into DX:AX." },
-  { name: "DAA", cat: "Arithmetic", syntax: "DAA", flags: "CF,PF,AF,ZF,SF", desc: "Decimal adjust AL after packed BCD addition." },
+  { name: "MUL", cat: "Arithmetic", syntax: "MUL src", flags: "CF,OF", desc: "Unsigned multiply: RDX:RAX = RAX * src (64-bit)." },
+  { name: "IMUL", cat: "Arithmetic", syntax: "IMUL src", flags: "CF,OF", desc: "Signed multiply (1, 2, or 3 operands)." },
+  { name: "DIV", cat: "Arithmetic", syntax: "DIV src", flags: "Undef", desc: "Unsigned divide: RAX = RDX:RAX / src, RDX = rem." },
+  { name: "IDIV", cat: "Arithmetic", syntax: "IDIV src", flags: "Undef", desc: "Signed divide: RAX = RDX:RAX / src, RDX = rem." },
+  { name: "CQO", cat: "Arithmetic", syntax: "CQO", flags: "None", desc: "Sign-extend RAX into RDX:RAX." },
   { name: "AND", cat: "Logic", syntax: "AND dst, src", flags: "CF=0,OF=0,PF,ZF,SF", desc: "Bitwise AND dst and src." },
   { name: "OR", cat: "Logic", syntax: "OR dst, src", flags: "CF=0,OF=0,PF,ZF,SF", desc: "Bitwise OR dst and src." },
   { name: "XOR", cat: "Logic", syntax: "XOR dst, src", flags: "CF=0,OF=0,PF,ZF,SF", desc: "Bitwise XOR dst and src." },
-  { name: "NOT", cat: "Logic", syntax: "NOT dst", flags: "None", desc: "Bitwise one's complement." },
   { name: "TEST", cat: "Logic", syntax: "TEST op1, op2", flags: "CF=0,OF=0,PF,ZF,SF", desc: "Bitwise AND for flag testing." },
+  { name: "NOT", cat: "Logic", syntax: "NOT dst", flags: "None", desc: "Bitwise one's complement." },
+  { name: "BT", cat: "Bit", syntax: "BT dst, bit", flags: "CF", desc: "Copy bit at index into Carry Flag (CF)." },
   { name: "SHL", cat: "Shift", syntax: "SHL dst, count", flags: "CF,OF,PF,ZF,SF", desc: "Logical shift left." },
   { name: "SHR", cat: "Shift", syntax: "SHR dst, count", flags: "CF,OF,PF,ZF,SF", desc: "Logical shift right." },
-  { name: "SAR", cat: "Shift", syntax: "SAR dst, count", flags: "CF,OF,PF,ZF,SF", desc: "Arithmetic shift right." },
   { name: "ROL", cat: "Shift", syntax: "ROL dst, count", flags: "CF,OF", desc: "Rotate bits left." },
   { name: "ROR", cat: "Shift", syntax: "ROR dst, count", flags: "CF,OF", desc: "Rotate bits right." },
-  { name: "RCL", cat: "Shift", syntax: "RCL dst, count", flags: "CF,OF", desc: "Rotate left through CF." },
-  { name: "RCR", cat: "Shift", syntax: "RCR dst, count", flags: "CF,OF", desc: "Rotate right through CF." },
   { name: "JMP", cat: "Branch", syntax: "JMP label", flags: "None", desc: "Unconditional jump." },
   { name: "JE", cat: "Branch", syntax: "JE / JZ label", flags: "None", desc: "Jump if Equal / Zero (ZF = 1)." },
-  { name: "JNE", cat: "Branch", syntax: "JNE / JNZ label", flags: "None", desc: "Jump if Not Equal / Not Zero (ZF = 0)." },
-  { name: "JG", cat: "Branch", syntax: "JG label", flags: "None", desc: "Signed Jump if Greater." },
-  { name: "JL", cat: "Branch", syntax: "JL label", flags: "None", desc: "Signed Jump if Less." },
-  { name: "JA", cat: "Branch", syntax: "JA label", flags: "None", desc: "Unsigned Jump if Above." },
-  { name: "JB", cat: "Branch", syntax: "JB / JC label", flags: "None", desc: "Unsigned Jump if Below / Carry." },
-  { name: "LOOP", cat: "Branch", syntax: "LOOP label", flags: "None", desc: "Decrement CX and jump if CX != 0." },
-  { name: "CALL", cat: "Branch", syntax: "CALL proc", flags: "None", desc: "Push return IP and call procedure." },
-  { name: "RET", cat: "Branch", syntax: "RET [n]", flags: "None", desc: "Pop return IP from stack." },
-  { name: "MOVSB", cat: "String", syntax: "[REP] MOVSB", flags: "None", desc: "Copy byte [DS:SI] -> [ES:DI]." },
-  { name: "STOSB", cat: "String", syntax: "[REP] STOSB", flags: "None", desc: "Store AL -> [ES:DI]." },
-  { name: "INT", cat: "Interrupt", syntax: "INT 21H", flags: "IF,TF", desc: "Software interrupt (AH=01h input, 02h char, 09h string, 4Ch exit)." },
-  { name: "HLT", cat: "Control", syntax: "HLT", flags: "None", desc: "Halt processor execution." },
-  { name: "NOP", cat: "Control", syntax: "NOP", flags: "None", desc: "No operation." },
+  { name: "JNE", cat: "Branch", syntax: "JNE / JNZ label", flags: "None", desc: "Jump if Not Equal (ZF = 0)." },
+  { name: "JG", cat: "Branch", syntax: "JG / JL / JGE / JLE", flags: "None", desc: "Signed conditional jumps." },
+  { name: "JA", cat: "Branch", syntax: "JA / JB / JAE / JBE", flags: "None", desc: "Unsigned conditional jumps." },
+  { name: "JC", cat: "Branch", syntax: "JC / JNC / JS / JNS", flags: "None", desc: "Jump on Carry or Sign flag." },
+  { name: "LOOP", cat: "Branch", syntax: "LOOP label", flags: "None", desc: "Decrement RCX/CX and jump if != 0." },
+  { name: "CALL", cat: "Branch", syntax: "CALL proc", flags: "None", desc: "Push return address and call procedure." },
+  { name: "RET", cat: "Branch", syntax: "RET", flags: "None", desc: "Pop return address from stack." },
+  { name: "%MACRO", cat: "Preprocessor", syntax: "%macro name N ... %endmacro", flags: "None", desc: "Define multi-line NASM macro (%1, %2, %%local)." },
 ];
 
-const REGISTERS_LIST = [
+const REGISTERS_64_LIST = [
+  "RAX", "RBX", "RCX", "RDX",
+  "RSI", "RDI", "RBP", "RSP",
+  "R8", "R9", "R10", "R11",
+  "R12", "R13", "R14", "R15",
+  "RIP",
+];
+
+const REGISTERS_16_LIST = [
   "AX", "BX", "CX", "DX",
   "SI", "DI", "SP", "BP",
   "IP", "CS", "DS", "SS", "ES",
 ];
 
 const ALL_REG_NAMES = new Set([
+  "RAX", "RBX", "RCX", "RDX", "RSI", "RDI", "RBP", "RSP", "RIP",
+  "R8", "R9", "R10", "R11", "R12", "R13", "R14", "R15",
+  "EAX", "EBX", "ECX", "EDX", "ESI", "EDI", "EBP", "ESP", "EIP",
+  "R8D", "R9D", "R10D", "R11D", "R12D", "R13D", "R14D", "R15D",
   "AX", "BX", "CX", "DX", "SI", "DI", "SP", "BP", "IP", "CS", "DS", "SS", "ES",
-  "AL", "AH", "BL", "BH", "CL", "CH", "DL", "DH",
+  "R8W", "R9W", "R10W", "R11W", "R12W", "R13W", "R14W", "R15W",
+  "AL", "AH", "BL", "BH", "CL", "CH", "DL", "DH", "SIL", "DIL", "BPL", "SPL",
+  "R8B", "R9B", "R10B", "R11B", "R12B", "R13B", "R14B", "R15B",
 ]);
 
 const DIRECTIVE_NAMES = new Set([
-  "DB", "DW", "DD", "EQU", "ORG", "PROC", "ENDP", "END", "DUP", "OFFSET",
-  "PTR", "BYTE", "WORD", "DWORD", "SEGMENT", "ENDS", "ASSUME", "SHORT", "NEAR",
-  "FAR", "REP", "REPE", "REPZ", "REPNE", "REPNZ", ".MODEL", ".STACK", ".DATA", ".CODE",
-  "SMALL", "TINY", "@DATA",
+  "SECTION", "SEGMENT", "GLOBAL", "EXTERN", "EXTRN", "BITS", "USE64", "USE32", "DEFAULT",
+  "DB", "DW", "DD", "DQ", "DT", "RESB", "RESW", "RESD", "RESQ", "EQU", "TIMES", "ORG",
+  "PROC", "ENDP", "END", "DUP", "OFFSET", "PTR", "BYTE", "WORD", "DWORD", "QWORD", "REL",
+  "ENDS", "ASSUME", "SHORT", "NEAR", "FAR", "REP", "REPE", "REPZ", "REPNE", "REPNZ",
+  ".MODEL", ".STACK", ".DATA", ".BSS", ".RODATA", ".TEXT", ".CODE", "SMALL", "TINY", "@DATA",
+  "%MACRO", "%ENDMACRO", "%DEFINE", "%IDEFINE", "%ASSIGN",
 ]);
 
 const INSTR_NAMES = new Set(INSTRUCTION_DOCS.map((d) => d.name).concat([
+  "MOVSXD", "BSWAP", "PUSHF", "PUSHFQ", "POPF", "POPFQ", "PUSHA", "POPA", "ENTER", "LEAVE",
+  "LAHF", "SAHF", "XLAT", "XLATB", "IN", "OUT", "ADC", "SBB", "NEG", "CBW", "CWDE", "CDQE",
+  "CWD", "CDQ", "CQO", "DAA", "DAS", "AAA", "AAS", "AAM", "AAD", "SAL", "SAR", "RCL", "RCR",
+  "BTS", "BTR", "BTC", "BSF", "BSR",
   "JZ", "JNZ", "JGE", "JNL", "JNLE", "JNGE", "JLE", "JNG", "JNBE", "JAE", "JNB", "JNC",
-  "JNAE", "JC", "JBE", "JNA", "JS", "JNS", "JO", "JNO", "JP", "JPE", "JNP", "JPO", "JCXZ",
-  "LOOPE", "LOOPZ", "LOOPNE", "LOOPNZ", "SAL", "MOVSW", "STOSW", "LODSB", "LODSW",
-  "CMPSB", "CMPSW", "SCASB", "SCASW", "CLC", "STC", "CMC", "CLD", "STD", "CLI", "STI",
-  "DAS", "AAA", "AAS", "AAM", "AAD", "PUSHA", "POPA", "LAHF", "SAHF", "LDS", "LES", "XLAT", "XLATB",
+  "JNAE", "JBE", "JNA", "JS", "JNS", "JO", "JNO", "JP", "JPE", "JNP", "JPO",
+  "JCXZ", "JECXZ", "JRCXZ", "LOOPE", "LOOPZ", "LOOPNE", "LOOPNZ",
+  "MOVSB", "MOVSW", "MOVSD", "MOVSQ", "STOSB", "STOSW", "STOSD", "STOSQ",
+  "LODSB", "LODSW", "LODSD", "LODSQ", "CMPSB", "CMPSW", "CMPSD", "CMPSQ",
+  "SCASB", "SCASW", "SCASD", "SCASQ", "CLC", "STC", "CMC", "CLD", "STD", "CLI", "STI", "HLT", "NOP",
 ]));
 
-const CGA_PALETTE = [
-  "#000000", "#0000aa", "#00aa00", "#00aaaa", "#aa0000", "#aa00aa", "#aa5500", "#aaaaaa",
-  "#555555", "#5555ff", "#55ff55", "#55ffff", "#ff5555", "#ff55ff", "#ffff55", "#ffffff",
-];
-
-const SEG_DIGIT_MAP = {
-  "0": 0b0111111, "1": 0b0000110, "2": 0b1011011, "3": 0b1001111,
-  "4": 0b1100110, "5": 0b1101101, "6": 0b1111101, "7": 0b0000111,
-  "8": 0b1111111, "9": 0b1101111, "A": 0b1110111, "B": 0b1111100,
-  "C": 0b0111001, "D": 0b1011110, "E": 0b1111001, "F": 0b1110001,
-};
-
-// Classic 01/86 document badge icon matching classic IDE tab style
 const ASM_FILE_ICON = `<svg viewBox="0 0 18 18" width="14" height="14" style="flex-shrink:0">
   <path d="M3 2h8l4 4v10H3V2z" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
   <path d="M11 2v4h4" fill="#dbeafe" stroke="#475569" stroke-width="1"/>
   <rect x="4.5" y="9" width="8.5" height="5.5" rx="1" fill="#0066cc"/>
-  <text x="8.7" y="13.2" text-anchor="middle" font-size="4.8" font-weight="700" fill="#ffffff" font-family="monospace">86</text>
+  <text x="8.7" y="13.2" text-anchor="middle" font-size="4.4" font-weight="700" fill="#ffffff" font-family="monospace">64</text>
 </svg>`;
+
+// Unique per-tab session ID for isolated web execution
+function getSessionId() {
+  let sid = sessionStorage.getItem("x64_ide_sid");
+  if (!sid) {
+    sid = "s_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    sessionStorage.setItem("x64_ide_sid", sid);
+  }
+  return sid;
+}
+
+const SESSION_ID = getSessionId();
+const PRO_STORAGE_KEY = "x64_ide_pro_unlocked_49";
 
 const appState = {
   files: [],
   openTabs: [], // [{ name, content, dirty, saved }]
   activeFile: null,
+  activePracticalId: null,
   cpuState: null,
-  analysis: { diagnostics: [], labels: {}, variables: {}, program_preview: [] },
+  analysis: { arch: "x64", diagnostics: [], labels: {}, variables: {}, equ_table: {}, program_preview: [] },
   radix: "hex",
   breakpoints: new Set(),
-  watches: ["AX", "BX", "CX", "DX", "SP"],
-  runningTimer: null,
   isRunning: false,
+  continueAfterInput: false,
   lastConsoleLen: 0,
   acItems: [],
   acSelected: 0,
   findMatches: [],
   findIndex: 0,
+  proUnlocked: localStorage.getItem(PRO_STORAGE_KEY) === "1",
+  paymentConfig: { price_inr: 49, razorpay_key_id: "", upi_id: "" },
 };
 
 const $ = (id) => document.getElementById(id);
@@ -128,7 +178,10 @@ const lineHighlights = $("line-highlights");
 const editorScrollWrap = $("editor-scroll-wrap");
 
 async function api(url, method = "GET", body = null) {
-  const opts = { method, headers: {} };
+  const opts = {
+    method,
+    headers: { "X-Session-Id": SESSION_ID },
+  };
   if (body !== null) {
     opts.headers["Content-Type"] = "application/json";
     opts.body = JSON.stringify(body);
@@ -159,7 +212,7 @@ function highlightAsmLine(line) {
       break;
     }
 
-    if (ch === "'" || ch === '"') {
+    if (ch === "'" || ch === '"' || ch === "`") {
       const q = ch;
       let j = i + 1;
       while (j < n && line[j] !== q) j++;
@@ -169,9 +222,9 @@ function highlightAsmLine(line) {
       continue;
     }
 
-    if (/[A-Za-z0-9_.$?@]/.test(ch)) {
+    if (/[A-Za-z0-9_.$?@%]/.test(ch)) {
       let j = i;
-      while (j < n && /[A-Za-z0-9_.$?@]/.test(line[j])) j++;
+      while (j < n && /[A-Za-z0-9_.$?@%]/.test(line[j])) j++;
       const word = line.slice(i, j);
       const upper = word.toUpperCase();
 
@@ -221,7 +274,7 @@ function renderEditorOverlay() {
 
     const markers = [
       hasBp ? `<span class="bp-dot" title="Breakpoint"></span>` : "",
-      isActive ? `<span class="ip-arrow" title="Instruction Pointer">▶</span>` : "",
+      isActive ? `<span class="ip-arrow" title="Instruction Pointer">&#9654;</span>` : "",
       hasErr ? `<span class="err-mark" title="Error">!</span>` : "",
     ].join("");
 
@@ -273,7 +326,7 @@ function updateCursorInfo() {
   const cleaned = fullLine.split(";")[0].trim().replace(/^[A-Z0-9_.$?@]+:\s*/i, "");
   const mnemonic = (cleaned.split(/\s+/)[0] || "").toUpperCase();
   const doc = INSTRUCTION_DOCS.find((d) => d.name === mnemonic);
-  $("cursor-doc").textContent = doc ? `${doc.syntax}  (${doc.flags}) — ${doc.desc}` : "";
+  $("cursor-doc").textContent = doc ? `${doc.syntax} — ${doc.desc}` : "";
 }
 
 function logTerminal(text, cls = "sys") {
@@ -286,53 +339,76 @@ function logTerminal(text, cls = "sys") {
 }
 
 // =====================================================================
-// Render CPU State
+// Render CPU State (64-bit & 16-bit)
 // =====================================================================
-function formatVal(val, bits = 16) {
-  const v = val & (bits === 8 ? 0xFF : 0xFFFF);
-  if (appState.radix === "hex") return v.toString(16).toUpperCase().padStart(bits === 8 ? 2 : 4, "0") + "H";
-  if (appState.radix === "dec") return String(v);
-  if (appState.radix === "sgn") {
-    const signBit = bits === 8 ? 0x80 : 0x8000;
-    const mod = bits === 8 ? 256 : 65536;
-    return String(v & signBit ? v - mod : v);
-  }
-  return v.toString(2).padStart(bits, "0");
+function formatVal64(hexStr, radix) {
+  const hex = (hexStr || "0000000000000000").toUpperCase().padStart(16, "0");
+  if (radix === "hex") return hex + "H";
+  const big = BigInt("0x" + hex);
+  if (radix === "dec") return big.toString(10);
+  const signBit = 1n << 63n;
+  const mod = 1n << 64n;
+  return (big >= signBit ? big - mod : big).toString(10);
+}
+
+function formatVal16(val, radix) {
+  const v = val & 0xFFFF;
+  if (radix === "hex") return v.toString(16).toUpperCase().padStart(4, "0") + "H";
+  if (radix === "dec") return String(v);
+  return String(v & 0x8000 ? v - 65536 : v);
 }
 
 function renderRegisters(state) {
   const grid = $("registers-grid");
   const changed = new Set(state.changed_registers || []);
-  const regs = state.registers;
+  const arch = state.arch || "x64";
+  $("insp-reg-title").textContent = arch === "x64" ? "64-BIT REGISTERS" : "16-BIT REGISTERS";
 
-  grid.innerHTML = REGISTERS_LIST.map((r) => {
-    const val = regs[r] ?? 0;
-    const isChanged = changed.has(r);
-    const hasSplit = ["AX", "BX", "CX", "DX"].includes(r);
-    const hi = (val >> 8) & 0xFF;
-    const lo = val & 0xFF;
-    const subLeft = hasSplit
-      ? `${r[0]}H:${hi.toString(16).toUpperCase().padStart(2, "0")}  ${r[0]}L:${lo.toString(16).toUpperCase().padStart(2, "0")}`
-      : `DEC ${val}`;
-    const subRight = hasSplit ? `DEC ${val}` : "";
-
-    return `
-      <div class="reg-card${isChanged ? " changed" : ""}" data-reg="${r}" title="Double-click to edit ${r}">
-        <div class="reg-top">
-          <span class="reg-name">${r}</span>
-          <span class="reg-val">${formatVal(val, 16)}</span>
+  if (arch === "x64") {
+    const regs64 = state.registers_64_hex || {};
+    grid.innerHTML = REGISTERS_64_LIST.map((r) => {
+      const hex = regs64[r] || "0000000000000000";
+      const isChanged = changed.has(r);
+      const low32 = hex.slice(8);
+      return `
+        <div class="reg-card${isChanged ? " changed" : ""}" data-reg="${r}" title="Double-click to edit ${r}">
+          <div class="reg-top">
+            <span class="reg-name">${r}</span>
+            <span class="reg-val">${formatVal64(hex, appState.radix)}</span>
+          </div>
+          <div class="reg-sub"><span>E${r.startsWith("R") && r.length === 3 ? r.slice(1) : r + "D"}: ${low32}</span></div>
         </div>
-        <div class="reg-sub"><span>${subLeft}</span><span>${subRight}</span></div>
-      </div>
-    `;
-  }).join("");
+      `;
+    }).join("");
+  } else {
+    const regs = state.registers || {};
+    grid.innerHTML = REGISTERS_16_LIST.map((r) => {
+      const val = regs[r] ?? 0;
+      const isChanged = changed.has(r);
+      const hasSplit = ["AX", "BX", "CX", "DX"].includes(r);
+      const hi = (val >> 8) & 0xFF;
+      const lo = val & 0xFF;
+      const subLeft = hasSplit
+        ? `${r[0]}H:${hi.toString(16).toUpperCase().padStart(2, "0")} ${r[0]}L:${lo.toString(16).toUpperCase().padStart(2, "0")}`
+        : `DEC ${val}`;
+      return `
+        <div class="reg-card${isChanged ? " changed" : ""}" data-reg="${r}" title="Double-click to edit ${r}">
+          <div class="reg-top">
+            <span class="reg-name">${r}</span>
+            <span class="reg-val">${formatVal16(val, appState.radix)}</span>
+          </div>
+          <div class="reg-sub"><span>${subLeft}</span></div>
+        </div>
+      `;
+    }).join("");
+  }
 }
 
 function renderFlags(state) {
   const strip = $("flags-strip");
   const changed = new Set(state.changed_flags || []);
   const order = ["CF", "PF", "AF", "ZF", "SF", "TF", "IF", "DF", "OF"];
-  $("flags-word-hex").textContent = state.flags_word.toString(16).toUpperCase().padStart(4, "0") + "H";
+  $("flags-word-hex").textContent = (state.flags_word || 0x0202).toString(16).toUpperCase().padStart(4, "0") + "H";
 
   strip.innerHTML = order.map((f) => {
     const on = state.flags[f] === 1;
@@ -346,185 +422,35 @@ function renderFlags(state) {
   }).join("");
 }
 
-function renderALU(state) {
-  const box = $("alu-visualizer");
-  const alu = state.last_alu;
-  if (!alu) {
-    box.innerHTML = `<div class="alu-empty">No ALU operation executed yet.</div>`;
-    return;
-  }
-  const bits = alu.width || 16;
-  const fmtBin = (n) => n.toString(2).padStart(bits, "0").replace(/(.{4})/g, "$1 ").trim();
-  const fmtHex = (n) => n.toString(16).toUpperCase().padStart(bits === 8 ? 2 : 4, "0") + "H";
-
-  box.innerHTML = `
-    <div class="alu-row"><strong>${alu.op} (${bits}-bit)</strong><span>${escHtml(alu.notes || "")}</span></div>
-    <div class="alu-row"><span>A: ${fmtHex(alu.a)}</span><span class="alu-bits">${fmtBin(alu.a)}</span></div>
-    ${alu.b !== null ? `<div class="alu-row"><span>B: ${fmtHex(alu.b)}</span><span class="alu-bits">${fmtBin(alu.b)}</span></div>` : ""}
-    <div class="alu-row" style="border-top:1px solid var(--border-soft);padding-top:3px;margin-top:3px;">
-      <span style="color:var(--green);font-weight:700">R: ${fmtHex(alu.result)} (${alu.result})</span>
-      <span class="alu-bits" style="color:var(--green)">${fmtBin(alu.result)}</span>
-    </div>
-  `;
-}
-
-function renderDatapath(state) {
-  const active = new Set(state.last_datapath || ["CU"]);
-  ["CU", "IP", "REG", "ALU", "FLAGS", "IO", "MEM", "STACK"].forEach((id) => {
-    const node = $("node-" + id);
-    if (node) node.classList.toggle("active", active.has(id));
-  });
-  $("dp-bus-top").classList.toggle("active", active.has("REG") || active.has("IP"));
-  $("dp-bus-mid").classList.toggle("active", active.has("ALU") || active.has("IO"));
-  $("dp-bus-bot").classList.toggle("active", active.has("MEM") || active.has("STACK"));
-}
-
 function renderMemoryAndStack(state) {
   const grid = $("memory-grid");
   const base = state.memory_base || 0;
   const bytes = state.memory_bytes || [];
   const written = new Set(state.recent_mem_writes || []);
+  const padAddr = state.arch === "x64" ? 8 : 5;
 
   const rows = [];
   for (let r = 0; r < bytes.length; r += 16) {
-    const addr = (base + r) & 0xFFFFF;
+    const addr = base + r;
     const slice = bytes.slice(r, r + 16);
     const hexHtml = slice.map((b, i) => {
-      const phys = (addr + i) & 0xFFFFF;
+      const phys = addr + i;
       const cls = ["mem-byte"];
       if (written.has(phys)) cls.push("written");
       else if (b !== 0) cls.push("nonzero");
       return `<span class="${cls.join(" ")}" data-addr="${phys}" title="Click to edit ${phys.toString(16).toUpperCase()}H">${b.toString(16).toUpperCase().padStart(2, "0")}</span>`;
     }).join("");
     const asc = slice.map((b) => (b >= 32 && b <= 126 ? escHtml(String.fromCharCode(b)) : ".")).join("");
-    rows.push(`<div class="mem-row"><span class="mem-addr">${addr.toString(16).toUpperCase().padStart(5, "0")}</span><span class="mem-bytes">${hexHtml}</span><span class="mem-ascii">${asc}</span></div>`);
+    rows.push(`<div class="mem-row"><span class="mem-addr">${addr.toString(16).toUpperCase().padStart(padAddr, "0")}</span><span class="mem-bytes">${hexHtml}</span><span class="mem-ascii">${asc}</span></div>`);
   }
   grid.innerHTML = rows.join("");
 
   $("stack-tower").innerHTML = (state.stack || []).map((item) => `
     <div class="stack-row${item.is_sp ? " is-sp" : ""}">
-      <span>SS:${item.offset} ${item.is_sp ? "← SP" : ""}${item.is_bp ? " [BP]" : ""}</span>
-      <span>${item.value_hex}H (${item.value_dec})</span>
+      <span>${item.offset} ${item.is_sp ? "&larr; SP" : ""}${item.is_bp ? " [BP]" : ""}</span>
+      <span>${item.value_hex}H</span>
     </div>
   `).join("");
-}
-
-function build7SegSvg(charHex) {
-  const mask = SEG_DIGIT_MAP[charHex.toUpperCase()] || 0;
-  const segs = [
-    { bit: 0, x: 12, y: 4, w: 26, h: 5 },
-    { bit: 1, x: 39, y: 10, w: 5, h: 24 },
-    { bit: 2, x: 39, y: 40, w: 5, h: 24 },
-    { bit: 3, x: 12, y: 65, w: 26, h: 5 },
-    { bit: 4, x: 6, y: 40, w: 5, h: 24 },
-    { bit: 5, x: 6, y: 10, w: 5, h: 24 },
-    { bit: 6, x: 12, y: 34.5, w: 26, h: 5 },
-  ];
-  const rects = segs.map((s) => {
-    const on = (mask >> s.bit) & 1;
-    const fill = on ? "#38bdf8" : "#1e293b";
-    return `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="2.5" fill="${fill}"/>`;
-  }).join("");
-  return `<svg width="50" height="74" viewBox="0 0 50 74">${rects}</svg>`;
-}
-
-function renderVirtualIO(state) {
-  const ports = state.ports || { switches: 0, leds: 0, seven_seg: 0 };
-
-  $("led-hex-val").textContent = ports.leds.toString(16).toUpperCase().padStart(2, "0") + "H";
-  let ledHtml = "";
-  for (let b = 7; b >= 0; b--) {
-    const on = (ports.leds >> b) & 1;
-    ledHtml += `<div class="led-cell"><div class="led-bulb${on ? " on" : ""}"></div><span>D${b}</span></div>`;
-  }
-  $("led-bank").innerHTML = ledHtml;
-
-  const segHex = ports.seven_seg.toString(16).toUpperCase().padStart(2, "0");
-  $("seg-hex-val").textContent = segHex + "H";
-  $("seven-seg-wrap").innerHTML = build7SegSvg(segHex[0]) + build7SegSvg(segHex[1]);
-
-  $("dip-hex-val").textContent = ports.switches.toString(16).toUpperCase().padStart(2, "0") + "H";
-  let dipHtml = "";
-  for (let b = 7; b >= 0; b--) {
-    const on = (ports.switches >> b) & 1;
-    dipHtml += `
-      <div class="dip-cell">
-        <div class="dip-switch${on ? " on" : ""}" data-bit="${b}">
-          <div class="dip-knob"></div>
-        </div>
-        <span>D${b}</span>
-      </div>`;
-  }
-  $("dip-bank").innerHTML = dipHtml;
-
-  const cells = state.vga_cells || [];
-  $("vga-screen").innerHTML = cells.map(([ch, attr]) => {
-    const fg = CGA_PALETTE[attr & 0x0F] || "#aaaaaa";
-    const bg = CGA_PALETTE[(attr >> 4) & 0x07] || "#0f172a";
-    const displayChar = ch >= 32 && ch <= 126 ? escHtml(String.fromCharCode(ch)) : "&nbsp;";
-    return `<span class="vga-cell" style="color:${fg};background:${bg}">${displayChar}</span>`;
-  }).join("");
-}
-
-function renderBottomPanels(state) {
-  $("trace-list").innerHTML = (state.trace || []).slice().reverse().map((t) => `
-    <div class="trace-row" data-step="${t.step}">
-      <span>#${t.step}</span>
-      <span>${t.ip.toString(16).toUpperCase().padStart(4, "0")}</span>
-      <span>L${t.line_number}</span>
-      <span>${escHtml(t.summary)}</span>
-      <span style="color:var(--accent)">${t.changed_registers.join(",") || "-"}${t.changed_flags.length ? " | " + t.changed_flags.join(",") : ""}</span>
-      <span>${t.cycles}</span>
-    </div>
-  `).join("");
-
-  const maxStep = state.history_len + state.redo_len;
-  const slider = $("tl-slider");
-  slider.max = maxStep;
-  slider.value = state.history_len;
-  $("tl-label").textContent = `Step ${state.history_len} / ${maxStep}`;
-  const lastFrame = state.trace && state.trace.length ? state.trace[state.trace.length - 1] : null;
-  $("tl-detail").innerHTML = lastFrame
-    ? `Step #${lastFrame.step} (Line ${lastFrame.line_number}): <strong>${escHtml(lastFrame.summary)}</strong> | Bytes: ${lastFrame.opcode_hex} | Cycles: ${lastFrame.cycles}`
-    : "No execution history recorded yet.";
-
-  const prof = state.profiler || {};
-  const totalExec = Object.values(prof).reduce((a, b) => a + b, 0) || 1;
-  $("profiler-summary").innerHTML = `<div class="insp-title">SUMMARY (${state.executed_count} instr / ${state.cycle_count} cycles)</div>` +
-    (Object.keys(prof).length
-      ? Object.entries(prof).map(([cat, cnt]) => {
-          const pct = Math.round((cnt / totalExec) * 100);
-          return `<div class="prof-bar-row"><div style="display:flex;justify-content:space-between"><span>${cat}</span><span>${cnt} (${pct}%)</span></div><div class="prof-bar-track"><div class="prof-bar-fill" style="width:${pct}%"></div></div></div>`;
-        }).join("")
-      : `<div class="alu-empty">Run code to view instruction breakdown.</div>`);
-
-  $("opcode-tbody").innerHTML = (state.program_table || []).map((p) => `
-    <tr class="${p.index === state.current_ip ? "active-row" : ""}">
-      <td>${p.index}</td>
-      <td>${p.address}H</td>
-      <td>${p.line_number}</td>
-      <td>${p.opcode_hex}</td>
-      <td>${escHtml(p.original)}</td>
-      <td>${p.category}</td>
-      <td>${p.cycles}</td>
-    </tr>
-  `).join("");
-
-  $("watch-list").innerHTML = (state.watches || []).map((w, idx) => `
-    <div class="watch-row">
-      <span>${escHtml(w.expr)}</span>
-      <span style="color:${w.error ? "var(--red)" : "var(--accent-dark)"}">${w.error ? "ERR" : `${w.hex} (${w.dec})`}</span>
-      <button class="watch-del" data-idx="${idx}">✕</button>
-    </div>
-  `).join("");
-
-  $("callstack-list").innerHTML = (state.call_stack || ["<ENTRY>"]).slice().reverse().map((c, i) => `
-    <li class="symbol-row"><span>${escHtml(c)}</span><span class="sym-kind">#${i}</span></li>
-  `).join("");
-
-  $("breakpoint-list").innerHTML = (state.breakpoints || []).length
-    ? state.breakpoints.map((bp) => `<li class="symbol-row" data-bp="${bp}"><span>Line ${bp}</span><span class="sym-kind" style="color:var(--red)">BP</span></li>`).join("")
-    : `<li class="symbol-row"><span style="color:var(--text-muted)">None</span></li>`;
 }
 
 function renderStatusBar(state) {
@@ -538,8 +464,8 @@ function renderStatusBar(state) {
   else if (state.executed_count > 0) label = "Paused";
   pill.textContent = label;
 
+  $("status-arch").textContent = `Arch: ${state.arch === "x64" ? "x86-64" : "8086"}`;
   $("status-cycles").textContent = `Cycles: ${state.cycle_count}`;
-  $("status-steps").textContent = `Step: ${state.history_len} / ${state.history_len + state.redo_len}`;
   $("status-bp").textContent = `Breakpoints: ${appState.breakpoints.size}`;
 
   const out = state.console_output || "";
@@ -554,7 +480,7 @@ function renderStatusBar(state) {
   const banner = $("io-wait-banner");
   if (wait) {
     banner.classList.remove("hidden");
-    $("io-wait-label").textContent = wait.mode === "line" ? "INT 21h AH=0Ah input:" : "INT 21h AH=01h char:";
+    $("io-wait-label").textContent = wait.mode === "line" ? "Stdin input (line):" : "Stdin input (char):";
     switchBottomPanel("terminal");
     $("io-stdin-input").focus();
   } else {
@@ -568,17 +494,13 @@ function applyState(state) {
   appState.cpuState = state;
   renderRegisters(state);
   renderFlags(state);
-  renderALU(state);
-  renderDatapath(state);
   renderMemoryAndStack(state);
-  renderVirtualIO(state);
-  renderBottomPanels(state);
   renderStatusBar(state);
   renderEditorOverlay();
 }
 
 // =====================================================================
-// Live Diagnostics
+// Live Diagnostics & Symbols
 // =====================================================================
 let analyzeTimer = null;
 function scheduleAnalyze() {
@@ -588,10 +510,11 @@ function scheduleAnalyze() {
 
 async function runAnalyze() {
   try {
-    const res = await api("/api/analyze", "POST", { code: editorInput.value });
+    const arch = $("arch-select").value;
+    const res = await api("/api/analyze", "POST", { code: editorInput.value, arch });
     appState.analysis = res;
     renderDiagnostics(res.diagnostics || []);
-    renderSymbols(res.labels || {}, res.variables || {}, res.equ_table || {});
+    renderSymbols(res.labels || {}, res.variables || {}, res.equ_table || {}, res.macros || []);
     renderEditorOverlay();
   } catch (_) {}
 }
@@ -604,7 +527,7 @@ function renderDiagnostics(diags) {
 
   const box = $("problems-list");
   if (!diags.length) {
-    box.innerHTML = `<div style="color:var(--green);padding:6px;">No errors.</div>`;
+    box.innerHTML = `<div style="color:var(--green);padding:6px;">No syntax or assembly errors.</div>`;
     return;
   }
   box.innerHTML = diags.map((d) => `
@@ -615,12 +538,17 @@ function renderDiagnostics(diags) {
   `).join("");
 }
 
-function renderSymbols(labels, variables, equs) {
+function renderSymbols(labels, variables, equs, macros) {
   const rows = [];
-  Object.entries(labels).forEach(([k, v]) => rows.push(`<li class="symbol-row" data-sym="${k}"><span>${k}:</span><span class="sym-kind">LBL @${v}</span></li>`));
-  Object.entries(variables).forEach(([k, v]) => rows.push(`<li class="symbol-row" data-sym="${k}"><span>${k}</span><span class="sym-kind">${v.offset.toString(16).toUpperCase()}h</span></li>`));
-  Object.entries(equs).forEach(([k, v]) => rows.push(`<li class="symbol-row" data-sym="${k}"><span>${k}</span><span class="sym-kind">EQU ${v}</span></li>`));
-  $("symbol-list").innerHTML = rows.length ? rows.join("") : `<li class="symbol-row"><span style="color:var(--text-muted)">No symbols</span></li>`;
+  (macros || []).forEach((m) => rows.push(`<li class="symbol-row"><span>%${escHtml(m)}</span><span class="sym-kind">MACRO</span></li>`));
+  Object.entries(labels).forEach(([k, v]) => {
+    if (!k.startsWith("..@")) {
+      rows.push(`<li class="symbol-row" data-sym="${escHtml(k)}"><span>${escHtml(k)}:</span><span class="sym-kind">LBL @${v}</span></li>`);
+    }
+  });
+  Object.entries(variables).forEach(([k, v]) => rows.push(`<li class="symbol-row" data-sym="${escHtml(k)}"><span>${escHtml(k)}</span><span class="sym-kind">${v.offset.toString(16).toUpperCase()}h</span></li>`));
+  Object.entries(equs).forEach(([k, v]) => rows.push(`<li class="symbol-row" data-sym="${escHtml(k)}"><span>${escHtml(k)}</span><span class="sym-kind">EQU ${v}</span></li>`));
+  $("symbol-list").innerHTML = rows.length ? rows.join("") : `<li class="symbol-row"><span style="color:var(--text-muted)">No symbols yet</span></li>`;
 }
 
 // =====================================================================
@@ -628,12 +556,14 @@ function renderSymbols(labels, variables, equs) {
 // =====================================================================
 async function assembleAndLoad(quiet = false) {
   stopAnimatedRun();
+  appState.continueAfterInput = false;
   appState.lastConsoleLen = 0;
-  const state = await api("/api/load", "POST", { code: editorInput.value });
+  $("terminal-output").innerHTML = "";
+  const arch = $("arch-select").value;
+  const state = await api("/api/load", "POST", { code: editorInput.value, arch });
   await api("/api/breakpoints", "POST", { breakpoints: Array.from(appState.breakpoints) });
-  await api("/api/watches", "POST", { watches: appState.watches });
   applyState(state);
-  if (!quiet) logTerminal(`Assembled (${state.total_instructions} instructions).`, "sys");
+  if (!quiet) logTerminal(`Assembled (${state.arch === "x64" ? "x86-64" : "8086"}, ${state.total_instructions} instructions).`, "sys");
   return state;
 }
 
@@ -649,73 +579,61 @@ async function stepBack() {
 
 async function resetCPU() {
   stopAnimatedRun();
+  appState.continueAfterInput = false;
   appState.lastConsoleLen = 0;
-  applyState(await api("/api/load", "POST", { code: editorInput.value }));
+  $("terminal-output").innerHTML = "";
+  const arch = $("arch-select").value;
+  applyState(await api("/api/load", "POST", { code: editorInput.value, arch }));
   logTerminal("CPU reset.", "sys");
 }
 
 function stopAnimatedRun() {
   appState.isRunning = false;
-  if (appState.runningTimer) {
-    clearTimeout(appState.runningTimer);
-    appState.runningTimer = null;
-  }
   $("btn-pause").disabled = true;
   if (appState.cpuState) renderStatusBar(appState.cpuState);
 }
 
-async function runProgram() {
+async function runProgram(resuming = false) {
   if (appState.isRunning) return;
-  if (!appState.cpuState || appState.cpuState.halted || appState.cpuState.total_instructions === 0) {
+  if (!resuming) {
     await assembleAndLoad(true);
-  }
-  const speedMs = parseInt($("run-speed").value, 10) || 0;
-  const maxSteps = parseInt($("max-steps-input").value, 10) || 10000;
-
-  if (speedMs === 0) {
-    const state = await api("/api/run", "POST", { max_steps: maxSteps });
-    applyState(state);
-    logTerminal(`Finished (${state.paused_reason}, ${state.executed_count} instr, ${state.cycle_count} cycles).`, "sys");
-    return;
+    if ((appState.analysis?.diagnostics || []).some((d) => d.severity === "error")) {
+      switchBottomPanel("problems");
+      logTerminal("Assembly failed — check Problems tab.", "err");
+      return;
+    }
   }
 
   appState.isRunning = true;
+  appState.continueAfterInput = true;
   $("btn-pause").disabled = false;
-  let steps = 0;
+  renderStatusBar(appState.cpuState);
 
-  const tick = async () => {
-    if (!appState.isRunning) return;
-    if (steps >= maxSteps) {
-      stopAnimatedRun();
-      logTerminal(`Stopped at cycle guard (${maxSteps}).`, "err");
-      return;
+  try {
+    const state = await api("/api/run", "POST", { max_steps: 100000 });
+    appState.isRunning = false;
+    $("btn-pause").disabled = true;
+    applyState(state);
+    if (state.halted) {
+      appState.continueAfterInput = false;
+      logTerminal(`\n[Program exited (${state.exit_code ?? 0}) in ${state.executed_count} instructions]`, "sys");
+    } else if (state.paused_reason === "BREAKPOINT") {
+      appState.continueAfterInput = false;
+      logTerminal(`\n[Paused at breakpoint line ${state.active_line}]`, "sys");
+    } else if (state.paused_reason === "MAX_STEPS_GUARD") {
+      appState.continueAfterInput = false;
+      logTerminal(`\n[Stopped at 100,000-step cycle guard]`, "err");
     }
-    const nextLine = appState.cpuState?.active_line;
-    if (steps > 0 && nextLine && appState.breakpoints.has(nextLine)) {
-      stopAnimatedRun();
-      logTerminal(`Breakpoint at line ${nextLine}.`, "sys");
-      return;
-    }
-    try {
-      const state = await api("/api/step", "POST", {});
-      steps++;
-      applyState(state);
-      if (state.halted || state.waiting_for_input || state.last_error || state.paused_reason === "BREAKPOINT") {
-        stopAnimatedRun();
-        if (state.halted) logTerminal(`Halted (${state.executed_count} instr, ${state.cycle_count} cycles).`, "sys");
-        return;
-      }
-      appState.runningTimer = setTimeout(tick, speedMs);
-    } catch (err) {
-      stopAnimatedRun();
-      logTerminal("Error: " + err.message, "err");
-    }
-  };
-  tick();
+  } catch (err) {
+    appState.isRunning = false;
+    appState.continueAfterInput = false;
+    $("btn-pause").disabled = true;
+    logTerminal("Error: " + err.message, "err");
+  }
 }
 
 // =====================================================================
-// Workspace Files & Tabs
+// Workspace Files & Tabs (ZERO default code!)
 // =====================================================================
 async function refreshFiles(initBlankIfEmpty = false) {
   const data = await api("/api/files");
@@ -723,12 +641,8 @@ async function refreshFiles(initBlankIfEmpty = false) {
   renderFileList();
 
   if (initBlankIfEmpty && !appState.activeFile) {
-    if (appState.files.length > 0) {
-      await openWorkspaceFile(appState.files[0].name);
-    } else {
-      appState.openTabs = [{ name: "program.asm", content: "", dirty: false, saved: false }];
-      switchToTab("program.asm");
-    }
+    appState.openTabs = [{ name: "untitled.asm", content: "", dirty: false, saved: false }];
+    switchToTab("untitled.asm");
   }
 }
 
@@ -738,12 +652,12 @@ function renderFileList() {
       <li class="file-row${appState.activeFile === f.name ? " active" : ""}" data-file="${escHtml(f.name)}">
         <span class="file-name">${ASM_FILE_ICON} ${escHtml(f.name)}</span>
         <span class="file-row-actions">
-          <button data-rename="${escHtml(f.name)}" title="Rename">✎</button>
-          <button data-delete="${escHtml(f.name)}" title="Delete">✕</button>
+          <button data-rename="${escHtml(f.name)}" title="Rename">&#9998;</button>
+          <button data-delete="${escHtml(f.name)}" title="Delete">&times;</button>
         </span>
       </li>
     `).join("")
-    : `<li class="symbol-row"><span style="color:var(--text-muted)">No saved files yet</span></li>`;
+    : `<li class="symbol-row"><span style="color:var(--text-muted)">No saved files</span></li>`;
 }
 
 function renderTabs() {
@@ -751,10 +665,10 @@ function renderTabs() {
     <div class="ed-tab${t.name === appState.activeFile ? " active" : ""}" data-tab="${escHtml(t.name)}">
       ${ASM_FILE_ICON}
       <span>${escHtml(t.name)}${t.dirty ? " *" : ""}</span>
-      <button class="ed-tab-close" data-close="${escHtml(t.name)}">×</button>
+      <button class="ed-tab-close" data-close="${escHtml(t.name)}">&times;</button>
     </div>
   `).join("");
-  $("crumb-path").textContent = appState.activeFile || "program.asm";
+  $("crumb-path").textContent = appState.activeFile || "untitled.asm";
 }
 
 async function openWorkspaceFile(name) {
@@ -780,7 +694,7 @@ function switchToTab(name) {
 }
 
 async function saveActiveFile() {
-  let targetName = appState.activeFile || "program.asm";
+  let targetName = appState.activeFile || "untitled.asm";
   const tab = appState.openTabs.find((t) => t.name === targetName);
   if (tab && !tab.saved) {
     const chosen = prompt("Save assembly file as:", targetName);
@@ -801,25 +715,393 @@ async function saveActiveFile() {
   logTerminal(`Saved ${targetName}`, "sys");
 }
 
+// =====================================================================
+// Explore: Syllabus Practicals (8-13) — NO default code!
+// =====================================================================
+function renderPracticals() {
+  const box = $("practical-list");
+  box.innerHTML = SYLLABUS_PRACTICALS.map((p) => {
+    const isActive = appState.activePracticalId === p.id;
+    return `
+      <div class="practical-card${isActive ? " active expanded" : ""}" data-prac="${p.id}">
+        <div class="practical-head">
+          <span><span class="prac-num">P${p.id}.</span>${escHtml(p.shortTitle)}</span>
+          <span>&#9662;</span>
+        </div>
+        <div class="practical-body">
+          <p class="practical-ps">${escHtml(p.ps)}</p>
+          <div class="practical-actions">
+            <button class="prac-btn-practice" data-practice="${p.id}">Practice</button>
+            <button class="prac-btn-pdf" data-prac-pdf="${p.id}">PDF</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function startPracticalPractice(pracId) {
+  const prac = SYLLABUS_PRACTICALS.find((p) => p.id === pracId);
+  if (!prac) return;
+  appState.activePracticalId = pracId;
+  renderPracticals();
+
+  $("active-ps-title").textContent = `Practical ${prac.id} — ${SYLLABUS_HEADER.institute}`;
+  $("active-ps-body").textContent = prac.ps;
+  $("active-ps-bar").classList.remove("hidden");
+
+  // Open a clean empty tab (ZERO default code!) unless user already has this practical file open
+  const fname = `practical_${prac.id}.asm`;
+  const existsInWorkspace = appState.files.some((f) => f.name === fname);
+  if (existsInWorkspace) {
+    await openWorkspaceFile(fname);
+  } else if (!appState.openTabs.some((t) => t.name === fname)) {
+    appState.openTabs.push({ name: fname, content: "", dirty: false, saved: false });
+    switchToTab(fname);
+  } else {
+    switchToTab(fname);
+  }
+  editorInput.focus();
+}
+
 function renderReference(filter = "") {
   const q = filter.trim().toUpperCase();
-  const items = INSTRUCTION_DOCS.filter((d) => !q || d.name.includes(q) || d.desc.toUpperCase().includes(q) || d.cat.toUpperCase().includes(q));
+  const items = INSTRUCTION_DOCS.filter(
+    (d) => !q || d.name.includes(q) || d.desc.toUpperCase().includes(q) || d.cat.toUpperCase().includes(q)
+  );
   $("ref-list").innerHTML = items.map((d) => `
-    <div class="ref-card" data-insert="${d.syntax}" title="Click to insert at cursor">
-      <div class="ref-head"><span>${d.name}</span><span style="font-size:10px;color:var(--text-muted)">${d.cat}</span></div>
-      <div style="font-family:var(--font-mono);font-size:11px;color:var(--accent);margin-top:2px">${d.syntax}</div>
-      <div class="ref-desc">${d.desc} (${d.flags})</div>
+    <div class="ref-card" data-insert="${escHtml(d.syntax)}" title="Click to insert at cursor">
+      <div class="ref-head"><span>${escHtml(d.name)}</span><span style="font-size:10px;color:var(--text-muted)">${escHtml(d.cat)}</span></div>
+      <div style="font-family:var(--font-mono);font-size:11px;color:var(--accent);margin-top:2px">${escHtml(d.syntax)}</div>
+      <div class="ref-desc">${escHtml(d.desc)}</div>
     </div>
   `).join("");
 }
 
 // =====================================================================
-// Autocomplete, Formatting & Quick Access
+// Pure-JS A4 PDF Builder & ₹49 Premium Submission Export
+// =====================================================================
+function updateProUI() {
+  const pill = $("pro-status-pill");
+  if (appState.proUnlocked) {
+    pill.textContent = "Pro Unlocked";
+    pill.classList.add("unlocked");
+    $("pdf-paywall-card").classList.add("hidden");
+    $("pdf-unlocked-card").classList.remove("hidden");
+  } else {
+    pill.textContent = "Pro \u2022 \u20B949";
+    pill.classList.remove("unlocked");
+    $("pdf-paywall-card").classList.remove("hidden");
+    $("pdf-unlocked-card").classList.add("hidden");
+  }
+}
+
+async function openPdfModal(pracId = null) {
+  const sel = $("pdf-practical-select");
+  sel.innerHTML = SYLLABUS_PRACTICALS.map(
+    (p) => `<option value="${p.id}">Practical ${p.id}: ${escHtml(p.shortTitle)}</option>`
+  ).join("") + `<option value="custom">Custom Problem Statement...</option>`;
+
+  if (pracId) sel.value = pracId;
+  else if (appState.activePracticalId) sel.value = appState.activePracticalId;
+
+  $("pdf-custom-ps-wrap").classList.toggle("hidden", sel.value !== "custom");
+
+  const codeLines = editorInput.value.trim() ? editorInput.value.split("\n").length : 0;
+  const outputText = (appState.cpuState?.console_output || "").trim();
+  const outLines = outputText ? outputText.split("\n").length : 0;
+  $("pdf-content-stats").textContent = `Captured Code: ${codeLines} line(s) | Captured Output: ${outLines} line(s)`;
+
+  try {
+    appState.paymentConfig = await api("/api/payment/config");
+    const upiRow = $("upi-info-row");
+    if (appState.paymentConfig.upi_id) {
+      upiRow.textContent = `UPI ID: ${appState.paymentConfig.upi_id} (Amount: INR ${appState.paymentConfig.price_inr})`;
+      upiRow.classList.remove("hidden");
+    } else {
+      upiRow.classList.add("hidden");
+    }
+  } catch (_) {}
+
+  updateProUI();
+  $("pdf-modal").classList.remove("hidden");
+}
+
+function handleBuyPremium() {
+  const cfg = appState.paymentConfig || {};
+  if (cfg.razorpay_key_id) {
+    const startRazorpay = () => {
+      const rzp = new window.Razorpay({
+        key: cfg.razorpay_key_id,
+        amount: 4900,
+        currency: "INR",
+        name: "MicroDebug 8086",
+        description: "Practical Submission PDF Export (One-time)",
+        handler: () => {
+          appState.proUnlocked = true;
+          localStorage.setItem(PRO_STORAGE_KEY, "1");
+          updateProUI();
+        },
+      });
+      rzp.open();
+    };
+    if (window.Razorpay) {
+      startRazorpay();
+    } else {
+      const s = document.createElement("script");
+      s.src = "https://checkout.razorpay.com/v1/checkout.js";
+      s.onload = startRazorpay;
+      document.head.appendChild(s);
+    }
+    return;
+  }
+
+  // Standard confirmation unlock when no merchant gateway key is configured
+  const ok = confirm(
+    "Unlock Submission PDF Export (INR 49)?\n\nIncludes formatted A4 PDF generation with Problem Statement, Assembly Code, and Verified Console Output."
+  );
+  if (ok) {
+    appState.proUnlocked = true;
+    localStorage.setItem(PRO_STORAGE_KEY, "1");
+    updateProUI();
+  }
+}
+
+function pdfEscape(str) {
+  return String(str)
+    .replace(/[^\x20-\x7E]/g, " ")
+    .replace(/\\/g, "\\\\")
+    .replace(/\(/g, "\\(")
+    .replace(/\)/g, "\\)");
+}
+
+function wrapTextLines(text, maxChars) {
+  const out = [];
+  const paragraphs = String(text || "").split(/\r?\n/);
+  for (const para of paragraphs) {
+    if (!para.trim()) {
+      out.push("");
+      continue;
+    }
+    const words = para.split(/\s+/);
+    let line = "";
+    for (const w of words) {
+      if (w.length > maxChars) {
+        if (line) { out.push(line); line = ""; }
+        for (let k = 0; k < w.length; k += maxChars) {
+          out.push(w.slice(k, k + maxChars));
+        }
+        continue;
+      }
+      const next = line ? line + " " + w : w;
+      if (next.length > maxChars) {
+        out.push(line);
+        line = w;
+      } else {
+        line = next;
+      }
+    }
+    if (line) out.push(line);
+  }
+  return out;
+}
+
+function wrapMonoLines(text, maxChars) {
+  const out = [];
+  const rawLines = String(text || "").replace(/\t/g, "    ").split(/\r?\n/);
+  for (const raw of rawLines) {
+    if (raw.length <= maxChars) {
+      out.push(raw);
+    } else {
+      for (let i = 0; i < raw.length; i += maxChars) {
+        out.push(raw.slice(i, i + maxChars));
+      }
+    }
+  }
+  return out;
+}
+
+function buildSubmissionPdf({ pracLabel, psText, codeText, outputText, studentName, studentRoll }) {
+  // A4 page: 595 x 842 pt
+  const PAGE_W = 595;
+  const PAGE_H = 842;
+  const MARGIN_L = 46;
+  const MARGIN_R = 46;
+  const TOP_Y = 790;
+  const BOT_Y = 54;
+
+  const pages = [];
+  let cmds = [];
+  let y = TOP_Y;
+
+  const newPage = () => {
+    if (cmds.length) pages.push(cmds.join("\n"));
+    cmds = [];
+    y = TOP_Y;
+  };
+
+  const ensureSpace = (needed) => {
+    if (y - needed < BOT_Y) newPage();
+  };
+
+  const drawText = (font, size, x, yy, text, rgb = "0.12 0.14 0.16") => {
+    cmds.push(`BT /${font} ${size} Tf ${rgb} rg 1 0 0 1 ${x} ${yy} Tm (${pdfEscape(text)}) Tj ET`);
+  };
+
+  const drawRule = (yy, color = "0.82 0.85 0.89") => {
+    cmds.push(`q ${color} RG 0.8 w ${MARGIN_L} ${yy} m ${PAGE_W - MARGIN_R} ${yy} l S Q`);
+  };
+
+  // Academic Header
+  drawText("F2", 14, MARGIN_L, y, SYLLABUS_HEADER.institute, "0 0.31 0.62");
+  y -= 17;
+  drawText("F1", 10, MARGIN_L, y, SYLLABUS_HEADER.department, "0.25 0.29 0.34");
+  y -= 14;
+  drawText("F1", 9, MARGIN_L, y, `${SYLLABUS_HEADER.docRef}  |  ${pracLabel}`, "0.40 0.45 0.50");
+  y -= 10;
+
+  if (studentName || studentRoll) {
+    y -= 6;
+    const meta = [studentName ? `Name: ${studentName}` : "", studentRoll ? `Roll / PRN: ${studentRoll}` : ""]
+      .filter(Boolean)
+      .join("    |    ");
+    drawText("F2", 10, MARGIN_L, y, meta, "0.10 0.12 0.15");
+    y -= 8;
+  }
+
+  drawRule(y, "0 0.40 0.80");
+  y -= 22;
+
+  // 1. Problem Statement (PS)
+  drawText("F2", 12, MARGIN_L, y, "1. Problem Statement (PS)", "0 0.31 0.62");
+  y -= 16;
+  const psLines = wrapTextLines(psText || "(No problem statement specified)", 88);
+  for (const ln of psLines) {
+    ensureSpace(15);
+    drawText("F1", 10.5, MARGIN_L, y, ln);
+    y -= 14;
+  }
+  y -= 10;
+  drawRule(y);
+  y -= 20;
+
+  // 2. Code
+  ensureSpace(40);
+  drawText("F2", 12, MARGIN_L, y, "2. Assembly Code (x86-64 / 8086 ALP)", "0 0.31 0.62");
+  y -= 16;
+  const numberedCode = (codeText.trim() ? codeText : "; (Empty editor)")
+    .split(/\r?\n/)
+    .map((l, idx) => `${String(idx + 1).padStart(3, " ")} | ${l}`)
+    .join("\n");
+  const codeLines = wrapMonoLines(numberedCode, 84);
+  for (const ln of codeLines) {
+    ensureSpace(14);
+    drawText("F3", 9.2, MARGIN_L + 6, y, ln, "0.08 0.10 0.14");
+    y -= 12.5;
+  }
+  y -= 12;
+  drawRule(y);
+  y -= 20;
+
+  // 3. Output (O/P)
+  ensureSpace(40);
+  drawText("F2", 12, MARGIN_L, y, "3. Output (O/P)", "0 0.31 0.62");
+  y -= 16;
+  const outDisplay = outputText.trim() ? outputText : "(No console output recorded yet - run program before exporting)";
+  const outLines = wrapMonoLines(outDisplay, 84);
+  for (const ln of outLines) {
+    ensureSpace(14);
+    drawText("F3", 9.5, MARGIN_L + 6, y, ln, "0.08 0.42 0.20");
+    y -= 13;
+  }
+
+  if (cmds.length) pages.push(cmds.join("\n"));
+
+  // Assemble PDF 1.4 objects
+  const objects = [];
+  const addObj = (body) => {
+    objects.push(body);
+    return objects.length;
+  };
+
+  const catalogId = addObj("");
+  const pagesId = addObj("");
+  const f1Id = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+  const f2Id = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
+  const f3Id = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>");
+
+  const pageIds = [];
+  const totalPages = pages.length;
+  pages.forEach((streamStr, idx) => {
+    const footer = `\nBT /F1 8.5 Tf 0.45 0.49 0.54 rg 1 0 0 1 ${MARGIN_L} 28 Tm (MicroDebug 8086 | ${pdfEscape(pracLabel)}) Tj ET` +
+      `\nBT /F1 8.5 Tf 0.45 0.49 0.54 rg 1 0 0 1 505 28 Tm (Page ${idx + 1} of ${totalPages}) Tj ET`;
+    const fullStream = streamStr + footer;
+    const contentId = addObj(`<< /Length ${fullStream.length} >>\nstream\n${fullStream}\nendstream`);
+    const pageId = addObj(
+      `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] ` +
+      `/Resources << /Font << /F1 ${f1Id} 0 R /F2 ${f2Id} 0 R /F3 ${f3Id} 0 R >> >> /Contents ${contentId} 0 R >>`
+    );
+    pageIds.push(pageId);
+  });
+
+  objects[catalogId - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+  objects[pagesId - 1] = `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] /Count ${pageIds.length} >>`;
+
+  let pdf = "%PDF-1.4\n";
+  const offsets = [0];
+  for (let i = 0; i < objects.length; i++) {
+    offsets.push(pdf.length);
+    pdf += `${i + 1} 0 obj\n${objects[i]}\nendobj\n`;
+  }
+  const xrefStart = pdf.length;
+  pdf += `xref\n0 ${objects.length + 1}\n`;
+  pdf += "0000000000 65535 f \n";
+  for (let i = 1; i <= objects.length; i++) {
+    pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+  }
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+  return new Blob([pdf], { type: "application/pdf" });
+}
+
+function downloadSubmissionPdf() {
+  if (!appState.proUnlocked) {
+    handleBuyPremium();
+    return;
+  }
+  const selVal = $("pdf-practical-select").value;
+  let pracLabel = "Custom Practical";
+  let psText = $("pdf-custom-ps").value.trim();
+  if (selVal !== "custom") {
+    const p = SYLLABUS_PRACTICALS.find((x) => x.id === selVal);
+    if (p) {
+      pracLabel = `Practical ${p.id}`;
+      psText = p.ps;
+    }
+  }
+
+  const blob = buildSubmissionPdf({
+    pracLabel,
+    psText,
+    codeText: editorInput.value,
+    outputText: appState.cpuState?.console_output || "",
+    studentName: $("pdf-student-name").value.trim(),
+    studentRoll: $("pdf-student-roll").value.trim(),
+  });
+
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${pracLabel.replace(/\s+/g, "_")}_Submission.pdf`;
+  a.click();
+  $("pdf-modal").classList.add("hidden");
+}
+
+// =====================================================================
+// Autocomplete, Formatting & Navigation
 // =====================================================================
 function triggerAutocomplete(force = false) {
   const pos = editorInput.selectionStart;
   const before = editorInput.value.slice(0, pos);
-  const match = before.match(/([A-Za-z_.$?@][A-Za-z0-9_.$?@]*)$/);
+  const match = before.match(/([A-Za-z_.$?@%][A-Za-z0-9_.$?@%]*)$/);
   const prefix = match ? match[1].toUpperCase() : "";
   if (!force && prefix.length < 2) {
     $("autocomplete-popup").classList.add("hidden");
@@ -829,7 +1111,9 @@ function triggerAutocomplete(force = false) {
   const candidates = [];
   INSTRUCTION_DOCS.forEach((d) => candidates.push({ label: d.name, kind: d.cat, insert: d.name + " " }));
   ALL_REG_NAMES.forEach((r) => candidates.push({ label: r, kind: "Reg", insert: r }));
-  Object.keys(appState.analysis.labels || {}).forEach((l) => candidates.push({ label: l, kind: "Label", insert: l }));
+  Object.keys(appState.analysis.labels || {}).forEach((l) => {
+    if (!l.startsWith("..@")) candidates.push({ label: l, kind: "Label", insert: l });
+  });
   Object.keys(appState.analysis.variables || {}).forEach((v) => candidates.push({ label: v, kind: "Var", insert: v }));
 
   const filtered = candidates.filter((c) => !prefix || c.label.startsWith(prefix)).slice(0, 12);
@@ -863,7 +1147,7 @@ function applyAutocomplete(idx) {
   const pos = editorInput.selectionStart;
   const before = editorInput.value.slice(0, pos);
   const after = editorInput.value.slice(pos);
-  const match = before.match(/([A-Za-z_.$?@][A-Za-z0-9_.$?@]*)$/);
+  const match = before.match(/([A-Za-z_.$?@%][A-Za-z0-9_.$?@%]*)$/);
   const start = match ? pos - match[1].length : pos;
   editorInput.value = editorInput.value.slice(0, start) + item.insert + after;
   const newPos = start + item.insert.length;
@@ -877,7 +1161,12 @@ function formatAssembly() {
   const formatted = lines.map((raw) => {
     const trimmed = raw.trim();
     if (!trimmed) return "";
-    if (trimmed.startsWith(";") || trimmed.startsWith(".") || /^[A-Z0-9_.$?@]+:\s*$/i.test(trimmed) || /\b(PROC|ENDP|END|ENDS|SEGMENT)\b/i.test(trimmed)) {
+    if (
+      trimmed.startsWith(";") || trimmed.startsWith(".") || trimmed.startsWith("%")
+      || /^(SECTION|SEGMENT|GLOBAL|EXTERN)\b/i.test(trimmed)
+      || /^[A-Z0-9_.$?@]+:\s*$/i.test(trimmed)
+      || /\b(PROC|ENDP|END|ENDS)\b/i.test(trimmed)
+    ) {
       return trimmed;
     }
     if (/^[A-Z0-9_.$?@]+:/i.test(trimmed)) return trimmed;
@@ -916,102 +1205,6 @@ function switchSidebarView(viewName) {
   document.querySelectorAll(".sidebar-pane").forEach((p) => p.classList.toggle("active", p.id === "pane-" + viewName));
 }
 
-function openCommandPalette() {
-  const modal = $("command-palette");
-  modal.classList.remove("hidden");
-  const inp = $("palette-input");
-  inp.value = "";
-  renderPalette("");
-  inp.focus();
-}
-
-function getPaletteCommands() {
-  const cmds = [
-    { label: "Assemble & Load", kbd: "Ctrl+Enter", fn: () => assembleAndLoad() },
-    { label: "Run Program", kbd: "F5", fn: () => runProgram() },
-    { label: "Step Over", kbd: "F10", fn: () => stepForward() },
-    { label: "Step Back", kbd: "Shift+F10", fn: () => stepBack() },
-    { label: "Reset CPU", kbd: "Shift+F5", fn: () => resetCPU() },
-    { label: "Save File", kbd: "Ctrl+S", fn: () => saveActiveFile() },
-    { label: "New Assembly File", kbd: "Ctrl+N", fn: () => handleAction("new-file") },
-    { label: "Format Code", kbd: "", fn: () => formatAssembly() },
-    { label: "Show Hardware I/O", kbd: "", fn: () => document.querySelector('[data-insp="io"]').click() },
-    { label: "Show Memory & Stack", kbd: "", fn: () => document.querySelector('[data-insp="memory"]').click() },
-  ];
-  appState.files.forEach((f) => cmds.push({ label: `Open: ${f.name}`, kbd: "ASM", fn: () => openWorkspaceFile(f.name) }));
-  return cmds;
-}
-
-function renderPalette(query) {
-  const q = query.toLowerCase();
-  const list = getPaletteCommands().filter((c) => c.label.toLowerCase().includes(q));
-  const ul = $("palette-list");
-  ul.innerHTML = list.map((c, i) => `<li class="palette-item${i === 0 ? " active" : ""}" data-pidx="${i}"><span>${escHtml(c.label)}</span><kbd>${c.kbd}</kbd></li>`).join("");
-  ul._filtered = list;
-}
-
-async function handleAction(action) {
-  if (action === "new-file") {
-    const name = prompt("New assembly file name (e.g. lab1.asm):");
-    if (!name) return;
-    const saved = await api("/api/files/save", "POST", { name, content: "" });
-    await refreshFiles();
-    await openWorkspaceFile(saved.name);
-  } else if (action === "save-file") {
-    await saveActiveFile();
-  } else if (action === "import-file") {
-    $("hidden-file-input").click();
-  } else if (action === "export-file") {
-    const blob = new Blob([editorInput.value], { type: "text/plain" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = appState.activeFile || "program.asm";
-    a.click();
-  } else if (action === "export-report") {
-    const report = JSON.stringify({ file: appState.activeFile, state: appState.cpuState }, null, 2);
-    const blob = new Blob([report], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "8086_trace_report.json";
-    a.click();
-  } else if (action === "find") {
-    $("find-widget").classList.remove("hidden");
-    $("find-input").focus();
-  } else if (action === "toggle-comment") {
-    toggleLineComment();
-  } else if (action === "format-code") {
-    formatAssembly();
-  } else if (action === "clear-breakpoints") {
-    appState.breakpoints.clear();
-    await api("/api/breakpoints", "POST", { breakpoints: [] });
-    renderEditorOverlay();
-  } else if (action === "assemble-load") {
-    await assembleAndLoad();
-  } else if (action === "run-program") {
-    await runProgram();
-  } else if (action === "step-forward") {
-    await stepForward();
-  } else if (action === "step-back") {
-    await stepBack();
-  } else if (action === "pause-program") {
-    stopAnimatedRun();
-  } else if (action === "reset-cpu") {
-    await resetCPU();
-  } else if (action === "command-palette") {
-    openCommandPalette();
-  } else if (action === "toggle-sidebar") {
-    $("sidebar").classList.toggle("collapsed");
-  } else if (action === "toggle-bottom") {
-    $("bottom-panel").classList.toggle("collapsed");
-  } else if (action === "toggle-inspector") {
-    $("inspector-panel").classList.toggle("collapsed");
-  } else if (action === "open-reference") {
-    switchSidebarView("reference");
-  } else if (action === "show-shortcuts") {
-    $("help-modal").classList.remove("hidden");
-  }
-}
-
 function onEditorTextChanged() {
   const tab = appState.openTabs.find((t) => t.name === appState.activeFile);
   if (tab) {
@@ -1037,7 +1230,7 @@ function initResizers() {
       if (!dragging) return;
       const rect = target.getBoundingClientRect();
       const w = invert ? rect.right - e.clientX : e.clientX - rect.left;
-      target.style.width = Math.max(170, Math.min(540, w)) + "px";
+      target.style.width = Math.max(190, Math.min(540, w)) + "px";
       renderEditorOverlay();
     });
     window.addEventListener("mouseup", () => { dragging = false; });
@@ -1059,45 +1252,82 @@ function initResizers() {
 }
 
 function bindEvents() {
-  document.querySelectorAll(".menu-item .menu-btn").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const parent = btn.parentElement;
-      const wasOpen = parent.classList.contains("open");
-      document.querySelectorAll(".menu-item").forEach((m) => m.classList.remove("open"));
-      if (!wasOpen) parent.classList.add("open");
-    });
+  // Top Toolbar
+  $("tb-new").addEventListener("click", async () => {
+    const name = prompt("New assembly file name (e.g. exp8.asm):");
+    if (!name) return;
+    const saved = await api("/api/files/save", "POST", { name, content: "" });
+    await refreshFiles();
+    await openWorkspaceFile(saved.name);
   });
-  document.querySelectorAll(".menu-dropdown button").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".menu-item").forEach((m) => m.classList.remove("open"));
-      handleAction(btn.dataset.action);
-    });
-  });
-  window.addEventListener("click", () => {
-    document.querySelectorAll(".menu-item").forEach((m) => m.classList.remove("open"));
-  });
-
-  // Classic Toolbar Buttons
-  $("tb-new").addEventListener("click", () => handleAction("new-file"));
-  $("tb-open").addEventListener("click", () => handleAction("import-file"));
-  $("tb-find").addEventListener("click", () => handleAction("find"));
+  $("tb-open").addEventListener("click", () => $("hidden-file-input").click());
   $("btn-save").addEventListener("click", () => saveActiveFile());
+  $("btn-export-asm").addEventListener("click", () => {
+    const blob = new Blob([editorInput.value], { type: "text/plain" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = appState.activeFile || "program.asm";
+    a.click();
+  });
   $("btn-assemble").addEventListener("click", () => assembleAndLoad());
-  $("btn-run").addEventListener("click", () => runProgram());
+  $("btn-run").addEventListener("click", () => runProgram(false));
   $("btn-step").addEventListener("click", () => stepForward());
   $("btn-back").addEventListener("click", () => stepBack());
   $("btn-pause").addEventListener("click", () => stopAnimatedRun());
   $("btn-reset").addEventListener("click", () => resetCPU());
+  $("tb-find").addEventListener("click", () => {
+    $("find-widget").classList.remove("hidden");
+    $("find-input").focus();
+  });
   $("btn-format").addEventListener("click", () => formatAssembly());
-  $("quick-access-input").addEventListener("click", openCommandPalette);
+  $("btn-toggle-inspector").addEventListener("click", (e) => {
+    const panel = $("inspector-panel");
+    panel.classList.toggle("collapsed");
+    e.currentTarget.classList.toggle("active", !panel.classList.contains("collapsed"));
+  });
+  $("arch-select").addEventListener("change", () => runAnalyze());
 
   document.querySelectorAll(".act-btn").forEach((b) => {
     b.addEventListener("click", () => switchSidebarView(b.dataset.view));
   });
-  $("btn-new-file").addEventListener("click", () => handleAction("new-file"));
+  $("btn-new-file").addEventListener("click", () => $("tb-new").click());
   $("btn-refresh-files").addEventListener("click", () => refreshFiles());
 
+  // Explore Practicals
+  $("practical-list").addEventListener("click", (e) => {
+    const pracBtn = e.target.closest("[data-practice]");
+    if (pracBtn) {
+      e.stopPropagation();
+      startPracticalPractice(pracBtn.dataset.practice);
+      return;
+    }
+    const pdfBtn = e.target.closest("[data-prac-pdf]");
+    if (pdfBtn) {
+      e.stopPropagation();
+      openPdfModal(pdfBtn.dataset.pracPdf);
+      return;
+    }
+    const head = e.target.closest(".practical-head");
+    if (head) {
+      head.parentElement.classList.toggle("expanded");
+    }
+  });
+
+  $("btn-open-pdf-modal").addEventListener("click", () => openPdfModal());
+  $("btn-ps-pdf").addEventListener("click", () => openPdfModal(appState.activePracticalId));
+  $("btn-ps-close").addEventListener("click", () => $("active-ps-bar").classList.add("hidden"));
+
+  $("pdf-modal-close").addEventListener("click", () => $("pdf-modal").classList.add("hidden"));
+  $("pdf-modal").addEventListener("click", (e) => {
+    if (e.target === $("pdf-modal")) $("pdf-modal").classList.add("hidden");
+  });
+  $("pdf-practical-select").addEventListener("change", (e) => {
+    $("pdf-custom-ps-wrap").classList.toggle("hidden", e.target.value !== "custom");
+  });
+  $("btn-buy-premium").addEventListener("click", handleBuyPremium);
+  $("btn-download-pdf").addEventListener("click", downloadSubmissionPdf);
+
+  // Files list
   $("file-list").addEventListener("click", async (e) => {
     const del = e.target.closest("[data-delete]");
     if (del) {
@@ -1130,6 +1360,7 @@ function bindEvents() {
     if (row) await openWorkspaceFile(row.dataset.file);
   });
 
+  // Tabs
   $("editor-tabs").addEventListener("click", (e) => {
     const cls = e.target.closest("[data-close]");
     if (cls) {
@@ -1140,8 +1371,8 @@ function bindEvents() {
         const next = appState.openTabs[0];
         if (next) switchToTab(next.name);
         else {
-          appState.openTabs = [{ name: "program.asm", content: "", dirty: false, saved: false }];
-          switchToTab("program.asm");
+          appState.openTabs = [{ name: "untitled.asm", content: "", dirty: false, saved: false }];
+          switchToTab("untitled.asm");
         }
       } else renderTabs();
       return;
@@ -1150,6 +1381,7 @@ function bindEvents() {
     if (tab) switchToTab(tab.dataset.tab);
   });
 
+  // Editor events
   editorInput.addEventListener("input", () => {
     onEditorTextChanged();
     triggerAutocomplete(false);
@@ -1238,8 +1470,8 @@ function bindEvents() {
     const card = e.target.closest("[data-reg]");
     if (!card) return;
     const reg = card.dataset.reg;
-    const cur = appState.cpuState?.registers[reg] ?? 0;
-    const val = prompt(`Set ${reg} (e.g. 1A2BH, 42, 1010B):`, cur.toString(16).toUpperCase() + "H");
+    const cur = appState.cpuState?.registers_64_hex?.[reg] || "0";
+    const val = prompt(`Set ${reg} (e.g. 1A2BH, 42, 0xFF):`, "0x" + cur);
     if (val === null) return;
     try {
       applyState(await api("/api/edit_register", "POST", { name: reg, value: val }));
@@ -1260,8 +1492,14 @@ function bindEvents() {
   });
   document.querySelectorAll(".mem-presets button").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const a = btn.dataset.addr === "SP" ? (appState.cpuState?.registers.SP ?? 0xFFFE) : parseInt(btn.dataset.addr, 16);
-      $("mem-addr-input").value = a.toString(16).toUpperCase().padStart(4, "0");
+      let a = 0x00401000;
+      if (btn.dataset.addr === "DATA") a = appState.cpuState?.data_base ?? 0x00401000;
+      else if (btn.dataset.addr === "BSS") a = appState.cpuState?.bss_base ?? 0x00410000;
+      else if (btn.dataset.addr === "SP") {
+        const spHex = appState.cpuState?.registers_64_hex?.RSP;
+        a = spHex ? parseInt(spHex, 16) : (appState.cpuState?.registers?.SP ?? 0xFFFE);
+      }
+      $("mem-addr-input").value = a.toString(16).toUpperCase().padStart(8, "0");
       jumpMem(a);
     });
   });
@@ -1275,22 +1513,19 @@ function bindEvents() {
     if (!isNaN(byteVal)) applyState(await api("/api/edit_memory", "POST", { addr: phys, value: byteVal }));
   });
 
-  $("dip-bank").addEventListener("click", async (e) => {
-    const sw = e.target.closest("[data-bit]");
-    if (!sw) return;
-    const bit = parseInt(sw.dataset.bit, 10);
-    const cur = appState.cpuState?.ports?.switches || 0;
-    applyState(await api("/api/ports/switches", "POST", { value: cur ^ (1 << bit) }));
-  });
-
+  // Stdin submission with automatic continuation if running!
   const sendStdin = async () => {
     const inp = $("io-stdin-input");
-    const mode = appState.cpuState?.waiting_for_input?.mode || "char";
+    const mode = appState.cpuState?.waiting_for_input?.mode || "line";
     let val = inp.value;
     if (mode === "line") val += "\n";
-    if (!val) val = "A";
+    if (!val) val = "\n";
     inp.value = "";
-    applyState(await api("/api/input", "POST", { text: val }));
+    const state = await api("/api/input", "POST", { text: val });
+    applyState(state);
+    if (appState.continueAfterInput && !state.halted && !state.waiting_for_input && !state.last_error) {
+      await runProgram(true);
+    }
   };
   $("io-stdin-send").addEventListener("click", sendStdin);
   $("io-stdin-input").addEventListener("keydown", (e) => { if (e.key === "Enter") sendStdin(); });
@@ -1301,7 +1536,7 @@ function bindEvents() {
     e.target.value = "";
     if (!cmd) return;
     if (cmd.toLowerCase() === "clear") { $("terminal-output").innerHTML = ""; return; }
-    logTerminal("8086> " + cmd, "cmd");
+    logTerminal("asm> " + cmd, "cmd");
     try {
       const res = await api("/api/terminal", "POST", { command: cmd });
       if (res.output) logTerminal(res.output, "sys");
@@ -1317,53 +1552,6 @@ function bindEvents() {
   });
   $("status-problems").addEventListener("click", () => switchBottomPanel("problems"));
 
-  $("trace-list").addEventListener("click", async (e) => {
-    const row = e.target.closest("[data-step]");
-    if (!row) return;
-    stopAnimatedRun();
-    applyState(await api("/api/goto_step", "POST", { step: parseInt(row.dataset.step, 10) }));
-  });
-  $("tl-slider").addEventListener("input", async (e) => {
-    stopAnimatedRun();
-    applyState(await api("/api/goto_step", "POST", { step: parseInt(e.target.value, 10) }));
-  });
-  $("tl-start").addEventListener("click", async () => applyState(await api("/api/goto_step", "POST", { step: 0 })));
-  $("tl-prev").addEventListener("click", () => stepBack());
-  $("tl-next").addEventListener("click", () => stepForward());
-  $("tl-end").addEventListener("click", async () => {
-    const maxS = (appState.cpuState?.history_len || 0) + (appState.cpuState?.redo_len || 0);
-    applyState(await api("/api/goto_step", "POST", { step: maxS }));
-  });
-
-  $("btn-add-watch").addEventListener("click", async () => {
-    const expr = prompt("Watch expression (e.g. AX, AL, [0200H]):");
-    if (!expr) return;
-    appState.watches.push(expr.trim());
-    applyState(await api("/api/watches", "POST", { watches: appState.watches }));
-  });
-  $("watch-list").addEventListener("click", async (e) => {
-    const del = e.target.closest("[data-idx]");
-    if (!del) return;
-    appState.watches.splice(parseInt(del.dataset.idx, 10), 1);
-    applyState(await api("/api/watches", "POST", { watches: appState.watches }));
-  });
-  $("btn-clear-bp").addEventListener("click", () => handleAction("clear-breakpoints"));
-
-  $("sidebar-search-input").addEventListener("input", (e) => {
-    const q = e.target.value.trim().toLowerCase();
-    const box = $("sidebar-search-results");
-    if (!q) { box.innerHTML = ""; return; }
-    const hits = [];
-    editorInput.value.split("\n").forEach((line, i) => {
-      if (line.toLowerCase().includes(q)) hits.push({ line: i + 1, text: line.trim() });
-    });
-    box.innerHTML = hits.slice(0, 40).map((h) => `<div class="search-hit" data-hit="${h.line}"><strong>L${h.line}:</strong> ${escHtml(h.text)}</div>`).join("") || `<div style="color:var(--text-muted)">No matches</div>`;
-  });
-  $("sidebar-search-results").addEventListener("click", (e) => {
-    const hit = e.target.closest("[data-hit]");
-    if (hit) scrollToLine(parseInt(hit.dataset.hit, 10));
-  });
-
   $("ref-search").addEventListener("input", (e) => renderReference(e.target.value));
   $("ref-list").addEventListener("click", (e) => {
     const card = e.target.closest("[data-insert]");
@@ -1372,14 +1560,6 @@ function bindEvents() {
     const snip = card.dataset.insert + "\n";
     editorInput.value = editorInput.value.slice(0, pos) + snip + editorInput.value.slice(pos);
     onEditorTextChanged();
-  });
-
-  $("font-size-slider").addEventListener("input", (e) => {
-    const px = e.target.value;
-    $("font-size-val").textContent = px;
-    document.documentElement.style.setProperty("--editor-font-size", px + "px");
-    document.documentElement.style.setProperty("--editor-line-height", Math.round(px * 1.55) + "px");
-    renderEditorOverlay();
   });
 
   $("find-close-btn").addEventListener("click", () => $("find-widget").classList.add("hidden"));
@@ -1414,34 +1594,6 @@ function bindEvents() {
     onEditorTextChanged();
   });
 
-  $("command-palette").addEventListener("click", (e) => {
-    if (e.target === $("command-palette")) $("command-palette").classList.add("hidden");
-  });
-  $("palette-input").addEventListener("input", (e) => renderPalette(e.target.value));
-  $("palette-input").addEventListener("keydown", (e) => {
-    if (e.key === "Escape") $("command-palette").classList.add("hidden");
-    if (e.key === "Enter") {
-      const list = $("palette-list")._filtered || [];
-      if (list[0]) {
-        $("command-palette").classList.add("hidden");
-        list[0].fn();
-      }
-    }
-  });
-  $("palette-list").addEventListener("click", (e) => {
-    const item = e.target.closest("[data-pidx]");
-    if (!item) return;
-    const list = $("palette-list")._filtered || [];
-    const cmd = list[parseInt(item.dataset.pidx, 10)];
-    $("command-palette").classList.add("hidden");
-    if (cmd) cmd.fn();
-  });
-
-  $("help-close").addEventListener("click", () => $("help-modal").classList.add("hidden"));
-  $("help-modal").addEventListener("click", (e) => {
-    if (e.target === $("help-modal")) $("help-modal").classList.add("hidden");
-  });
-
   $("hidden-file-input").addEventListener("change", async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -1463,29 +1615,23 @@ function bindEvents() {
     if (preview?.line_number) scrollToLine(preview.line_number);
   });
 
-  $("breakpoint-list").addEventListener("click", (e) => {
-    const row = e.target.closest("[data-bp]");
-    if (row) scrollToLine(parseInt(row.dataset.bp, 10));
-  });
-
   window.addEventListener("resize", renderEditorOverlay);
 
   window.addEventListener("keydown", (e) => {
     if (e.key === "F5" && e.shiftKey) { e.preventDefault(); resetCPU(); }
-    else if (e.key === "F5") { e.preventDefault(); runProgram(); }
+    else if (e.key === "F5") { e.preventDefault(); runProgram(false); }
     else if (e.key === "F10" && e.shiftKey) { e.preventDefault(); stepBack(); }
     else if (e.key === "F10") { e.preventDefault(); stepForward(); }
-    else if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === "P") { e.preventDefault(); openCommandPalette(); }
     else if (e.ctrlKey && e.key.toLowerCase() === "s") { e.preventDefault(); saveActiveFile(); }
-    else if (e.ctrlKey && e.key.toLowerCase() === "n") { e.preventDefault(); handleAction("new-file"); }
-    else if (e.ctrlKey && e.key.toLowerCase() === "f") { e.preventDefault(); handleAction("find"); }
+    else if (e.ctrlKey && e.key.toLowerCase() === "n") { e.preventDefault(); $("tb-new").click(); }
+    else if (e.ctrlKey && e.key.toLowerCase() === "f") { e.preventDefault(); $("tb-find").click(); }
     else if (e.ctrlKey && e.key === "/") { e.preventDefault(); toggleLineComment(); }
     else if (e.ctrlKey && e.key === "Enter") { e.preventDefault(); assembleAndLoad(); }
-    else if (e.ctrlKey && e.key.toLowerCase() === "b") { e.preventDefault(); handleAction("toggle-sidebar"); }
-    else if (e.ctrlKey && e.key.toLowerCase() === "j") { e.preventDefault(); handleAction("toggle-bottom"); }
+    else if (e.ctrlKey && e.key.toLowerCase() === "b") { e.preventDefault(); $("sidebar").classList.toggle("collapsed"); }
+    else if (e.ctrlKey && e.key.toLowerCase() === "j") { e.preventDefault(); $("bottom-panel").classList.toggle("collapsed"); }
     else if (e.key === "Escape") {
       $("find-widget").classList.add("hidden");
-      $("command-palette").classList.add("hidden");
+      $("pdf-modal").classList.add("hidden");
       $("autocomplete-popup").classList.add("hidden");
     }
   });
@@ -1494,7 +1640,9 @@ function bindEvents() {
 async function boot() {
   initResizers();
   bindEvents();
+  renderPracticals();
   renderReference();
+  updateProUI();
 
   await refreshFiles(true);
   applyState(await api("/api/state"));

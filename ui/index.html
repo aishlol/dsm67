@@ -8,323 +8,254 @@
 </head>
 <body>
   <div id="app-shell">
-    <!-- ==================== TOP MENU BAR ==================== -->
-    <header id="menubar-row">
-      <div class="menubar-left">
+    <!-- ==================== STREAMLINED TOP TOOLBAR ==================== -->
+    <header id="main-toolbar">
+      <div class="brand-wrap">
         <span class="app-brand-icon" title="MicroDebug 8086">
-          <svg viewBox="0 0 24 24" width="17" height="17">
+          <svg viewBox="0 0 24 24" width="18" height="18">
             <rect x="4" y="4" width="16" height="16" rx="2" fill="#e8f2fe" stroke="#0066cc" stroke-width="1.6"/>
             <rect x="8" y="8" width="8" height="8" rx="1" fill="#0066cc"/>
             <path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3" stroke="#0066cc" stroke-width="1.6" stroke-linecap="round"/>
           </svg>
         </span>
         <span class="app-title">MicroDebug 8086</span>
-
-        <nav class="menubar" id="menubar">
-          <div class="menu-item" data-menu="file">
-            <button class="menu-btn">File</button>
-            <div class="menu-dropdown">
-              <button data-action="new-file">New File <kbd>Ctrl+N</kbd></button>
-              <button data-action="save-file">Save <kbd>Ctrl+S</kbd></button>
-              <button data-action="import-file">Open .ASM from Disk...</button>
-              <button data-action="export-file">Export .ASM</button>
-              <hr />
-              <button data-action="export-report">Export Trace Report</button>
-            </div>
-          </div>
-          <div class="menu-item" data-menu="edit">
-            <button class="menu-btn">Edit</button>
-            <div class="menu-dropdown">
-              <button data-action="find">Find / Replace <kbd>Ctrl+F</kbd></button>
-              <button data-action="toggle-comment">Toggle Comment <kbd>Ctrl+/</kbd></button>
-              <button data-action="format-code">Format Code</button>
-              <hr />
-              <button data-action="clear-breakpoints">Clear All Breakpoints</button>
-            </div>
-          </div>
-          <div class="menu-item" data-menu="run">
-            <button class="menu-btn">Run</button>
-            <div class="menu-dropdown">
-              <button data-action="assemble-load">Assemble &amp; Load <kbd>Ctrl+Enter</kbd></button>
-              <button data-action="run-program">Run <kbd>F5</kbd></button>
-              <button data-action="step-forward">Step Over <kbd>F10</kbd></button>
-              <button data-action="step-back">Step Back <kbd>Shift+F10</kbd></button>
-              <button data-action="pause-program">Pause</button>
-              <button data-action="reset-cpu">Reset CPU <kbd>Shift+F5</kbd></button>
-            </div>
-          </div>
-          <div class="menu-item" data-menu="view">
-            <button class="menu-btn">View</button>
-            <div class="menu-dropdown">
-              <button data-action="command-palette">Quick Access <kbd>Ctrl+Shift+P</kbd></button>
-              <button data-action="toggle-sidebar">Explorer / Sidebar <kbd>Ctrl+B</kbd></button>
-              <button data-action="toggle-bottom">Console / Output Panel <kbd>Ctrl+J</kbd></button>
-              <button data-action="toggle-inspector">Registers &amp; Memory Panel</button>
-            </div>
-          </div>
-          <div class="menu-item" data-menu="help">
-            <button class="menu-btn">Help</button>
-            <div class="menu-dropdown">
-              <button data-action="open-reference">8086 Instruction Reference</button>
-              <button data-action="show-shortcuts">Keyboard Shortcuts</button>
-            </div>
-          </div>
-        </nav>
-      </div>
-    </header>
-
-    <!-- ==================== CLASSIC IDE ICON TOOLBAR ==================== -->
-    <div id="main-toolbar">
-      <div class="toolbar-group">
-        <!-- New File -->
-        <button id="tb-new" class="tb-icon-btn" title="New Assembly File (Ctrl+N)">
-          <svg viewBox="0 0 20 20" width="17" height="17">
-            <path d="M4 2h8l4 4v12H4V2z" fill="#ffffff" stroke="#5b6b7c" stroke-width="1.3"/>
-            <path d="M12 2v4h4" fill="#d9e7f6" stroke="#5b6b7c" stroke-width="1.1"/>
-            <circle cx="15" cy="14.5" r="4" fill="#eab308" stroke="#92400e" stroke-width="0.9"/>
-            <path d="M15 12.6v3.8M13.1 14.5h3.8" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/>
-          </svg>
-        </button>
-        <!-- Save -->
-        <button id="btn-save" class="tb-icon-btn" title="Save File (Ctrl+S)">
-          <svg viewBox="0 0 20 20" width="17" height="17">
-            <path d="M3 2h11l3 3v13H3V2z" fill="#2563eb" stroke="#1e40af" stroke-width="1.2"/>
-            <rect x="6" y="2" width="7" height="5" fill="#e2e8f0" stroke="#1e40af" stroke-width="0.9"/>
-            <rect x="5" y="10" width="10" height="7" rx="0.8" fill="#ffffff"/>
-            <line x1="7" y1="12.5" x2="13" y2="12.5" stroke="#64748b" stroke-width="1.1"/>
-            <line x1="7" y1="14.8" x2="13" y2="14.8" stroke="#64748b" stroke-width="1.1"/>
-          </svg>
-        </button>
-        <!-- Open from Disk -->
-        <button id="tb-open" class="tb-icon-btn" title="Open .ASM from Disk">
-          <svg viewBox="0 0 20 20" width="17" height="17">
-            <path d="M2 5h6l2 2h8v10H2V5z" fill="#facc15" stroke="#a16207" stroke-width="1.2"/>
-            <path d="M2 8h16l-1.5 9H3.5L2 8z" fill="#fde047" stroke="#a16207" stroke-width="1.1"/>
-          </svg>
-        </button>
-      </div>
-
-      <span class="tb-sep"></span>
-
-      <div class="toolbar-group">
-        <!-- Assemble -->
-        <button id="btn-assemble" class="tb-btn-labeled" title="Assemble &amp; Load (Ctrl+Enter)">
-          <svg viewBox="0 0 20 20" width="16" height="16">
-            <rect x="3" y="3" width="14" height="14" rx="2" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
-            <path d="M7 7l3 3-3 3M11 13h3" stroke="#0369a1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          </svg>
-          <span>Assemble</span>
-        </button>
-
-        <!-- Run -->
-        <button id="btn-run" class="tb-btn-labeled tb-run" title="Run Program (F5)">
-          <svg viewBox="0 0 20 20" width="16" height="16">
-            <circle cx="10" cy="10" r="8" fill="#16a34a" stroke="#14532d" stroke-width="1.1"/>
-            <polygon points="8,6 15,10 8,14" fill="#ffffff"/>
-          </svg>
-          <span>Run</span>
-        </button>
-
-        <!-- Step Forward -->
-        <button id="btn-step" class="tb-icon-btn" title="Step Over (F10)">
-          <svg viewBox="0 0 20 20" width="17" height="17">
-            <path d="M4 13c0-4.5 3-7.5 7-7.5 2.5 0 4.5 1.2 5.5 3" fill="none" stroke="#eab308" stroke-width="2.2" stroke-linecap="round"/>
-            <polygon points="17.5,10.5 17.5,5.5 13,8.8" fill="#eab308" stroke="#a16207" stroke-width="0.7"/>
-            <circle cx="10" cy="15.5" r="2.2" fill="#2563eb"/>
-          </svg>
-        </button>
-
-        <!-- Step Back (Time Travel) -->
-        <button id="btn-back" class="tb-icon-btn" title="Step Back (Shift+F10)">
-          <svg viewBox="0 0 20 20" width="17" height="17">
-            <path d="M16 13c0-4.5-3-7.5-7-7.5-2.5 0-4.5 1.2-5.5 3" fill="none" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round"/>
-            <polygon points="2.5,10.5 2.5,5.5 7,8.8" fill="#0284c7" stroke="#075985" stroke-width="0.7"/>
-            <circle cx="10" cy="15.5" r="2.2" fill="#2563eb"/>
-          </svg>
-        </button>
-
-        <!-- Pause -->
-        <button id="btn-pause" class="tb-icon-btn" title="Pause Execution" disabled>
-          <svg viewBox="0 0 20 20" width="17" height="17">
-            <rect x="4.5" y="4" width="4" height="12" rx="1" fill="#f59e0b" stroke="#b45309" stroke-width="1"/>
-            <rect x="11.5" y="4" width="4" height="12" rx="1" fill="#f59e0b" stroke="#b45309" stroke-width="1"/>
-          </svg>
-        </button>
-
-        <!-- Reset -->
-        <button id="btn-reset" class="tb-icon-btn" title="Reset CPU &amp; Reload (Shift+F5)">
-          <svg viewBox="0 0 20 20" width="17" height="17">
-            <rect x="4" y="4" width="12" height="12" rx="2" fill="#ef4444" stroke="#991b1b" stroke-width="1.1"/>
-            <path d="M7.5 10a2.8 2.8 0 1 1 1 2.2" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
-          </svg>
-        </button>
-
-        <select id="run-speed" class="speed-select" title="Execution Speed">
-          <option value="0">Instant</option>
-          <option value="55">Fast</option>
-          <option value="220" selected>Normal</option>
-          <option value="600">Slow</option>
+        <select id="arch-select" class="arch-select" title="Assembler & CPU Mode">
+          <option value="auto" selected>Auto (x64 / 8086)</option>
+          <option value="x64">x86-64 NASM</option>
+          <option value="8086">8086 DOS</option>
         </select>
       </div>
 
       <span class="tb-sep"></span>
 
       <div class="toolbar-group">
-        <!-- Format -->
-        <button id="btn-format" class="tb-icon-btn" title="Format Assembly">
-          <svg viewBox="0 0 20 20" width="17" height="17">
-            <path d="M3 5h14M6 9h11M6 13h11M3 17h14" stroke="#0066cc" stroke-width="1.6" stroke-linecap="round"/>
+        <button id="tb-new" class="tb-btn-subtle" title="New Assembly File (Ctrl+N)">
+          <svg viewBox="0 0 20 20" width="15" height="15">
+            <path d="M4 2h8l4 4v12H4V2z" fill="#ffffff" stroke="#475569" stroke-width="1.4"/>
+            <path d="M12 2v4h4" fill="#dbeafe" stroke="#475569" stroke-width="1.1"/>
+            <circle cx="15" cy="14.5" r="3.8" fill="#0066cc"/>
+            <path d="M15 12.7v3.6M13.2 14.5h3.6" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <span>New</span>
+        </button>
+        <button id="tb-open" class="tb-btn-subtle" title="Open .ASM from Disk">
+          <svg viewBox="0 0 20 20" width="15" height="15">
+            <path d="M2 5h6l2 2h8v10H2V5z" fill="#facc15" stroke="#a16207" stroke-width="1.2"/>
+            <path d="M2 8h16l-1.5 9H3.5L2 8z" fill="#fde047" stroke="#a16207" stroke-width="1.1"/>
+          </svg>
+          <span>Open</span>
+        </button>
+        <button id="btn-save" class="tb-btn-subtle" title="Save File (Ctrl+S)">
+          <svg viewBox="0 0 20 20" width="15" height="15">
+            <path d="M3 2h11l3 3v13H3V2z" fill="#2563eb" stroke="#1e40af" stroke-width="1.2"/>
+            <rect x="6" y="2" width="7" height="5" fill="#e2e8f0" stroke="#1e40af" stroke-width="0.9"/>
+            <rect x="5" y="10" width="10" height="7" rx="0.8" fill="#ffffff"/>
+          </svg>
+          <span>Save</span>
+        </button>
+        <button id="btn-export-asm" class="tb-icon-btn" title="Download .ASM File">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="#334155" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 3v9m0 0l-3.5-3.5M10 12l3.5-3.5"/>
+            <path d="M3.5 13.5v2.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-2.5"/>
           </svg>
         </button>
-        <!-- Find -->
-        <button id="tb-find" class="tb-icon-btn" title="Find / Replace (Ctrl+F)">
-          <svg viewBox="0 0 20 20" width="17" height="17">
-            <circle cx="8.5" cy="8.5" r="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
-            <line x1="12.5" y1="12.5" x2="17" y2="17" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+      </div>
+
+      <span class="tb-sep"></span>
+
+      <div class="toolbar-group">
+        <button id="btn-assemble" class="tb-btn-labeled" title="Assemble & Load (Ctrl+Enter)">
+          <svg viewBox="0 0 20 20" width="15" height="15">
+            <rect x="3" y="3" width="14" height="14" rx="2" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
+            <path d="M7 7l3 3-3 3M11 13h3" stroke="#0369a1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
           </svg>
+          <span>Assemble</span>
+        </button>
+        <button id="btn-run" class="tb-btn-labeled tb-run" title="Run Program (F5)">
+          <svg viewBox="0 0 20 20" width="15" height="15">
+            <circle cx="10" cy="10" r="8" fill="#16a34a" stroke="#14532d" stroke-width="1.1"/>
+            <polygon points="8,6 15,10 8,14" fill="#ffffff"/>
+          </svg>
+          <span>Run</span>
+        </button>
+        <button id="btn-step" class="tb-btn-subtle" title="Step Forward (F10)">
+          <svg viewBox="0 0 20 20" width="15" height="15">
+            <path d="M4 13c0-4.5 3-7.5 7-7.5 2.5 0 4.5 1.2 5.5 3" fill="none" stroke="#ca8a04" stroke-width="2" stroke-linecap="round"/>
+            <polygon points="17.5,10.5 17.5,5.5 13,8.8" fill="#ca8a04"/>
+            <circle cx="10" cy="15.5" r="2.1" fill="#2563eb"/>
+          </svg>
+          <span>Step</span>
+        </button>
+        <button id="btn-back" class="tb-btn-subtle" title="Step Back (Shift+F10)">
+          <svg viewBox="0 0 20 20" width="15" height="15">
+            <path d="M16 13c0-4.5-3-7.5-7-7.5-2.5 0-4.5 1.2-5.5 3" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/>
+            <polygon points="2.5,10.5 2.5,5.5 7,8.8" fill="#0284c7"/>
+            <circle cx="10" cy="15.5" r="2.1" fill="#2563eb"/>
+          </svg>
+          <span>Back</span>
+        </button>
+        <button id="btn-pause" class="tb-icon-btn" title="Pause Execution" disabled>
+          <svg viewBox="0 0 20 20" width="15" height="15">
+            <rect x="4.5" y="4" width="4" height="12" rx="1" fill="#f59e0b" stroke="#b45309" stroke-width="1"/>
+            <rect x="11.5" y="4" width="4" height="12" rx="1" fill="#f59e0b" stroke="#b45309" stroke-width="1"/>
+          </svg>
+        </button>
+        <button id="btn-reset" class="tb-btn-subtle tb-danger" title="Reset CPU & Reload (Shift+F5)">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none">
+            <path d="M15.8 7.5A6.5 6.5 0 1 0 16.3 12" stroke="#dc2626" stroke-width="1.9" stroke-linecap="round"/>
+            <polygon points="17,3.5 17.2,8.3 12.5,7.2" fill="#dc2626"/>
+          </svg>
+          <span>Reset</span>
         </button>
       </div>
 
       <div class="toolbar-spacer"></div>
 
-      <!-- Quick Access like Eclipse screenshot -->
-      <div class="quick-access-wrap">
-        <input id="quick-access-input" type="text" readonly placeholder="Quick Access (Ctrl+Shift+P)" title="Open Quick Access / Command Palette" />
+      <div class="toolbar-group">
+        <button id="tb-find" class="tb-icon-btn" title="Find / Replace (Ctrl+F)">
+          <svg viewBox="0 0 20 20" width="15" height="15">
+            <circle cx="8.5" cy="8.5" r="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+            <line x1="12.5" y1="12.5" x2="17" y2="17" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button id="btn-format" class="tb-icon-btn" title="Format Assembly Code">
+          <svg viewBox="0 0 20 20" width="15" height="15">
+            <path d="M3 5h14M6 9h11M6 13h11M3 17h14" stroke="#0066cc" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button id="btn-toggle-inspector" class="tb-btn-subtle active" title="Toggle Registers & Memory">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2.5" y="3.5" width="15" height="13" rx="2"/>
+            <line x1="12" y1="3.5" x2="12" y2="16.5"/>
+          </svg>
+          <span>Inspector</span>
+        </button>
       </div>
-    </div>
+    </header>
 
     <!-- ==================== MAIN WORKBENCH ==================== -->
     <div id="workbench">
       <!-- LEFT ACTIVITY BAR -->
       <aside id="activity-bar">
         <div class="activity-top">
-          <button class="act-btn active" data-view="explorer" title="Explorer">
+          <button class="act-btn active" data-view="explorer" title="Explore & Practicals">
             <svg viewBox="0 0 24 24" width="20" height="20">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="#e8f2fe" stroke="currentColor" stroke-width="1.7"/>
               <polyline points="14 2 14 8 20 8" fill="none" stroke="currentColor" stroke-width="1.7"/>
             </svg>
           </button>
-          <button class="act-btn" data-view="search" title="Search">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
-              <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
-          </button>
-          <button class="act-btn" data-view="debug" title="Debug (Watch, Call Stack, Breakpoints)">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
-              <circle cx="12" cy="13" r="6"/><path d="M12 7V4M8 9l-3-2M16 9l3-2M6 13H3M21 13h-3M8 17l-3 2M16 17l3 2"/>
-            </svg>
-          </button>
-          <button class="act-btn" data-view="reference" title="8086 Instruction Reference">
+          <button class="act-btn" data-view="reference" title="Instruction & Syscall Reference">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
               <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
             </svg>
           </button>
         </div>
-        <div class="activity-bottom">
-          <button class="act-btn" data-view="settings" title="Editor Settings">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
-              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-            </svg>
-          </button>
-        </div>
       </aside>
 
-      <!-- LEFT PRIMARY SIDEBAR -->
+      <!-- LEFT EXPLORE SIDEBAR -->
       <aside id="sidebar">
-        <!-- Explorer -->
         <div class="sidebar-pane active" id="pane-explorer">
           <div class="sidebar-header">
-            <span>EXPLORER</span>
+            <span>EXPLORE</span>
             <div class="sidebar-actions">
-              <button id="btn-new-file" title="New .ASM File">+</button>
-              <button id="btn-refresh-files" title="Refresh">↻</button>
+              <button id="btn-new-file" title="New .ASM File">
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <path d="M8 3v10M3 8h10"/>
+                </svg>
+              </button>
+              <button id="btn-refresh-files" title="Refresh Files">
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                  <path d="M13 6A5.2 5.2 0 1 0 13.4 9.5"/>
+                  <polyline points="13.8 3.2 13.5 6.4 10.3 6"/>
+                </svg>
+              </button>
             </div>
           </div>
-          <div class="sidebar-section">
-            <div class="section-title">WORKSPACE FILES</div>
-            <ul id="file-list" class="file-list"></ul>
-          </div>
-          <div class="sidebar-section">
-            <div class="section-title">OUTLINE / SYMBOLS</div>
-            <ul id="symbol-list" class="symbol-list"></ul>
-          </div>
-        </div>
 
-        <!-- Search -->
-        <div class="sidebar-pane" id="pane-search">
-          <div class="sidebar-header"><span>SEARCH</span></div>
-          <div class="sidebar-body">
-            <input id="sidebar-search-input" class="ide-input" type="text" placeholder="Search in editor..." />
-            <div id="sidebar-search-results" class="search-results"></div>
-          </div>
-        </div>
+          <div class="explore-scroll">
+            <div class="sidebar-section">
+              <div class="section-title">WORKSPACE FILES</div>
+              <ul id="file-list" class="file-list"></ul>
+            </div>
 
-        <!-- Debug -->
-        <div class="sidebar-pane" id="pane-debug">
-          <div class="sidebar-header"><span>DEBUGGER</span></div>
-          <div class="sidebar-section">
-            <div class="section-title">
-              <span>WATCH</span>
-              <button id="btn-add-watch" class="mini-btn" title="Add Watch">+</button>
+            <!-- SYLLABUS PRACTICALS & SUBMISSION PDF (QUIETLY IN EXPLORE) -->
+            <div class="sidebar-section" id="practicals-section">
+              <div class="section-title">
+                <span>SYLLABUS PRACTICALS</span>
+                <span class="syllabus-tag">CSE-AI</span>
+              </div>
+              <div class="syllabus-meta">
+                Vishwakarma Institute of Technology &bull; Issue 01 Rev 00 &bull; AY 2026-27 (Page 32)
+              </div>
+              <div id="practical-list" class="practical-list"></div>
+
+              <div class="explore-pdf-box">
+                <div class="explore-pdf-info">
+                  <span class="explore-pdf-title">Submission PDF Export</span>
+                  <span id="pro-status-pill" class="pro-pill">Pro &bull; &#8377;49</span>
+                </div>
+                <p class="explore-pdf-desc">Download practical report formatted with Problem Statement, Code &amp; Output.</p>
+                <button id="btn-open-pdf-modal" class="btn-pdf-export">
+                  <svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 2h7l4 4v10H4V2z"/>
+                    <path d="M11 2v4h4"/>
+                    <path d="M9 8v5m0 0l-2-2m2 2l2-2"/>
+                  </svg>
+                  <span>Download Submission PDF</span>
+                </button>
+              </div>
             </div>
-            <div id="watch-list" class="watch-list"></div>
-          </div>
-          <div class="sidebar-section">
-            <div class="section-title">CALL STACK</div>
-            <ul id="callstack-list" class="simple-list"></ul>
-          </div>
-          <div class="sidebar-section">
-            <div class="section-title">
-              <span>BREAKPOINTS</span>
-              <button id="btn-clear-bp" class="mini-btn" title="Clear All">Clear</button>
+
+            <div class="sidebar-section">
+              <div class="section-title">OUTLINE / SYMBOLS</div>
+              <ul id="symbol-list" class="symbol-list"></ul>
             </div>
-            <ul id="breakpoint-list" class="simple-list"></ul>
           </div>
         </div>
 
         <!-- Reference -->
         <div class="sidebar-pane" id="pane-reference">
-          <div class="sidebar-header"><span>8086 REFERENCE</span></div>
+          <div class="sidebar-header"><span>X86-64 / 8086 REFERENCE</span></div>
           <div class="sidebar-body">
-            <input id="ref-search" class="ide-input" type="text" placeholder="Filter mnemonics..." />
+            <input id="ref-search" class="ide-input" type="text" placeholder="Filter instructions / syscalls..." />
             <div id="ref-list" class="ref-list"></div>
-          </div>
-        </div>
-
-        <!-- Settings -->
-        <div class="sidebar-pane" id="pane-settings">
-          <div class="sidebar-header"><span>SETTINGS</span></div>
-          <div class="sidebar-body">
-            <label class="setting-label">Font Size (<span id="font-size-val">14</span>px)</label>
-            <input id="font-size-slider" type="range" min="11" max="20" value="14" />
-
-            <label class="setting-label">Max Execution Cycle Guard</label>
-            <input id="max-steps-input" class="ide-input" type="number" value="10000" min="100" max="100000" />
           </div>
         </div>
       </aside>
 
       <div class="resizer-v" id="resizer-left"></div>
 
-      <!-- CENTER EDITOR & BOTTOM PANEL -->
+      <!-- CENTER EDITOR & CONSOLE -->
       <main id="editor-column">
         <div id="tabs-bar">
           <div id="editor-tabs" class="editor-tabs"></div>
         </div>
 
         <div id="breadcrumbs">
-          <div class="crumb-path" id="crumb-path">program.asm</div>
+          <div class="crumb-path" id="crumb-path">untitled.asm</div>
           <div class="cursor-doc" id="cursor-doc"></div>
+        </div>
+
+        <!-- Active Practical Problem Statement Banner (shown only when practicing a practical) -->
+        <div id="active-ps-bar" class="active-ps-bar hidden">
+          <div class="active-ps-text">
+            <strong id="active-ps-title"></strong>
+            <span id="active-ps-body"></span>
+          </div>
+          <div class="active-ps-actions">
+            <button id="btn-ps-pdf" class="mini-btn">Export PDF</button>
+            <button id="btn-ps-close" class="mini-btn" title="Hide Problem Statement">&times;</button>
+          </div>
         </div>
 
         <div id="find-widget" class="find-widget hidden">
           <input id="find-input" type="text" placeholder="Find..." />
           <input id="replace-input" type="text" placeholder="Replace..." />
-          <button id="find-next-btn" title="Next">↓</button>
+          <button id="find-next-btn" title="Next">&darr;</button>
           <button id="replace-one-btn">Replace</button>
           <button id="replace-all-btn">All</button>
           <span id="find-count">0 matches</span>
-          <button id="find-close-btn" title="Close">✕</button>
+          <button id="find-close-btn" title="Close">&times;</button>
         </div>
 
         <div id="editor-container">
@@ -332,7 +263,7 @@
           <div id="editor-scroll-wrap">
             <div id="line-highlights"></div>
             <pre id="code-highlight" aria-hidden="true"><code id="code-highlight-inner"></code></pre>
-            <textarea id="code-input" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Write 8086 assembly here..."></textarea>
+            <textarea id="code-input" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Write x86-64 NASM or 8086 assembly here..."></textarea>
           </div>
           <div id="autocomplete-popup" class="autocomplete-popup hidden"></div>
         </div>
@@ -346,13 +277,10 @@
               <button class="panel-tab" data-panel="problems">
                 PROBLEMS <span id="problems-badge" class="badge">0</span>
               </button>
-              <button class="panel-tab" data-panel="trace">TRACE</button>
-              <button class="panel-tab" data-panel="timeline">TIMELINE</button>
-              <button class="panel-tab" data-panel="profiler">OPCODES</button>
             </div>
             <div class="panel-actions">
               <button id="btn-clear-terminal" title="Clear Console">Clear</button>
-              <button id="btn-toggle-bottom-max" title="Expand / Restore">⇕</button>
+              <button id="btn-toggle-bottom-max" title="Expand / Restore">&#8661;</button>
             </div>
           </div>
 
@@ -361,51 +289,18 @@
               <div id="terminal-output" class="terminal-output"></div>
               <div id="io-wait-banner" class="io-wait-banner hidden">
                 <span class="pulse-dot"></span>
-                <span id="io-wait-label">INT 21h waiting for input:</span>
-                <input id="io-stdin-input" type="text" placeholder="Enter input..." />
+                <span id="io-wait-label">Program waiting for stdin input:</span>
+                <input id="io-stdin-input" type="text" placeholder="Type input and press Enter..." />
                 <button id="io-stdin-send">Send</button>
               </div>
               <div class="terminal-prompt-row">
-                <span class="prompt-glyph">8086&gt;</span>
-                <input id="terminal-cmd" type="text" placeholder="Debugger command (help, r, r ax=10h, d 0200, step, back, run, reset)" />
+                <span class="prompt-glyph">asm&gt;</span>
+                <input id="terminal-cmd" type="text" placeholder="Debugger command (help, r, r rax=10h, d 401000, step, back, run, reset)" />
               </div>
             </div>
 
             <div class="panel-pane" id="panel-problems">
               <div id="problems-list" class="problems-list"></div>
-            </div>
-
-            <div class="panel-pane" id="panel-trace">
-              <div class="trace-header">
-                <span>Step</span><span>IP</span><span>Line</span><span>Instruction</span><span>Changed</span><span>Cycles</span>
-              </div>
-              <div id="trace-list" class="trace-list"></div>
-            </div>
-
-            <div class="panel-pane" id="panel-timeline">
-              <div class="timeline-controls">
-                <button id="tl-start" class="tl-btn">Start</button>
-                <button id="tl-prev" class="tl-btn">-1</button>
-                <input id="tl-slider" type="range" min="0" max="0" value="0" />
-                <button id="tl-next" class="tl-btn">+1</button>
-                <button id="tl-end" class="tl-btn">Latest</button>
-                <span id="tl-label" class="tl-label">Step 0 / 0</span>
-              </div>
-              <div id="tl-detail" class="tl-detail">No execution history recorded yet.</div>
-            </div>
-
-            <div class="panel-pane" id="panel-profiler">
-              <div class="profiler-grid">
-                <div class="profiler-summary" id="profiler-summary"></div>
-                <div class="opcode-table-wrap">
-                  <table class="opcode-table">
-                    <thead>
-                      <tr><th>#</th><th>Addr</th><th>Line</th><th>Bytes</th><th>Instruction</th><th>Category</th><th>Cycles</th></tr>
-                    </thead>
-                    <tbody id="opcode-tbody"></tbody>
-                  </table>
-                </div>
-              </div>
             </div>
           </div>
         </section>
@@ -413,52 +308,28 @@
 
       <div class="resizer-v" id="resizer-right"></div>
 
-      <!-- RIGHT INSPECTOR -->
+      <!-- RIGHT INSPECTOR (CLEAN REGISTERS & MEMORY) -->
       <aside id="inspector-panel">
         <div class="inspector-tabs">
-          <button class="insp-tab active" data-insp="cpu">REGISTERS &amp; ALU</button>
+          <button class="insp-tab active" data-insp="cpu">REGISTERS &amp; FLAGS</button>
           <button class="insp-tab" data-insp="memory">MEMORY &amp; STACK</button>
-          <button class="insp-tab" data-insp="io">HARDWARE I/O</button>
         </div>
 
-        <!-- CPU & ALU -->
+        <!-- CPU Registers & Flags -->
         <div class="insp-pane active" id="insp-cpu">
           <div class="insp-toolbar">
-            <span class="insp-title">CPU REGISTERS</span>
+            <span class="insp-title" id="insp-reg-title">64-BIT REGISTERS</span>
             <div class="radix-group" id="radix-group">
               <button class="radix-btn active" data-radix="hex">HEX</button>
               <button class="radix-btn" data-radix="dec">DEC</button>
-              <button class="radix-btn" data-radix="bin">BIN</button>
               <button class="radix-btn" data-radix="sgn">SGN</button>
             </div>
           </div>
 
           <div id="registers-grid" class="registers-grid"></div>
 
-          <div class="insp-subhead">FLAGS (<span id="flags-word-hex">0202H</span>)</div>
+          <div class="insp-subhead">RFLAGS (<span id="flags-word-hex">0202H</span>)</div>
           <div id="flags-strip" class="flags-strip"></div>
-
-          <div class="insp-subhead">ALU OPERATION</div>
-          <div id="alu-visualizer" class="alu-visualizer">
-            <div class="alu-empty">No ALU operation executed yet.</div>
-          </div>
-
-          <div class="insp-subhead">8086 DATAPATH</div>
-          <div id="datapath-wrap" class="datapath-wrap">
-            <svg id="datapath-svg" viewBox="0 0 340 162" width="100%" height="162">
-              <path id="dp-bus-top" class="dp-wire" d="M 62 40 L 130 40 L 130 66 M 210 40 L 278 40" />
-              <path id="dp-bus-mid" class="dp-wire" d="M 105 90 L 145 90 M 195 90 L 235 90" />
-              <path id="dp-bus-bot" class="dp-wire" d="M 62 133 L 170 133 L 278 133 M 170 110 L 170 133" />
-              <g id="node-CU" class="dp-node"><rect x="12" y="16" width="84" height="34" rx="5"/><text x="54" y="37">Control Unit</text></g>
-              <g id="node-IP" class="dp-node"><rect x="128" y="16" width="84" height="34" rx="5"/><text x="170" y="37">IP / Queue</text></g>
-              <g id="node-REG" class="dp-node"><rect x="244" y="16" width="84" height="34" rx="5"/><text x="286" y="37">Registers</text></g>
-              <g id="node-ALU" class="dp-node"><rect x="128" y="68" width="84" height="38" rx="5"/><text x="170" y="91">16-bit ALU</text></g>
-              <g id="node-FLAGS" class="dp-node"><rect x="12" y="72" width="84" height="32" rx="5"/><text x="54" y="92">FLAGS</text></g>
-              <g id="node-IO" class="dp-node"><rect x="244" y="72" width="84" height="32" rx="5"/><text x="286" y="92">Ports / INT</text></g>
-              <g id="node-MEM" class="dp-node"><rect x="12" y="120" width="136" height="32" rx="5"/><text x="80" y="140">1MB Memory</text></g>
-              <g id="node-STACK" class="dp-node"><rect x="192" y="120" width="136" height="32" rx="5"/><text x="260" y="140">Stack (SS:SP)</text></g>
-            </svg>
-          </div>
         </div>
 
         <!-- Memory & Stack -->
@@ -466,55 +337,19 @@
           <div class="insp-toolbar">
             <span class="insp-title">MEMORY DUMP</span>
             <div class="mem-jump-row">
-              <input id="mem-addr-input" type="text" value="0200" maxlength="5" />
+              <input id="mem-addr-input" type="text" value="00401000" maxlength="16" />
               <button id="mem-go-btn">Go</button>
             </div>
           </div>
           <div class="mem-presets">
-            <button data-addr="0000">0000h</button>
-            <button data-addr="0200">0200h</button>
-            <button data-addr="SP">SS:SP</button>
-            <button data-addr="B8000">B8000h</button>
+            <button data-addr="DATA">.data</button>
+            <button data-addr="BSS">.bss</button>
+            <button data-addr="SP">RSP / SP</button>
           </div>
           <div id="memory-grid" class="memory-grid"></div>
 
-          <div class="insp-subhead">STACK (SS:SP)</div>
+          <div class="insp-subhead">STACK</div>
           <div id="stack-tower" class="stack-tower"></div>
-        </div>
-
-        <!-- Hardware I/O -->
-        <div class="insp-pane" id="insp-io">
-          <div class="io-card">
-            <div class="io-card-title">
-              <span>LED BANK (OUT 01H)</span>
-              <span id="led-hex-val" class="mono-pill">00H</span>
-            </div>
-            <div id="led-bank" class="led-bank"></div>
-          </div>
-
-          <div class="io-card">
-            <div class="io-card-title">
-              <span>7-SEGMENT DISPLAY (OUT 02H)</span>
-              <span id="seg-hex-val" class="mono-pill">00H</span>
-            </div>
-            <div id="seven-seg-wrap" class="seven-seg-wrap"></div>
-          </div>
-
-          <div class="io-card">
-            <div class="io-card-title">
-              <span>DIP SWITCHES (IN 00H)</span>
-              <span id="dip-hex-val" class="mono-pill">00H</span>
-            </div>
-            <div id="dip-bank" class="dip-bank"></div>
-          </div>
-
-          <div class="io-card">
-            <div class="io-card-title">
-              <span>VGA TEXT BUFFER (0B800H)</span>
-              <span class="mono-pill">40×10</span>
-            </div>
-            <div id="vga-screen" class="vga-screen"></div>
-          </div>
         </div>
       </aside>
     </div>
@@ -523,9 +358,9 @@
     <footer id="statusbar">
       <div class="status-left">
         <span id="status-cpu-pill" class="status-pill">Ready</span>
+        <span id="status-arch" class="status-item">Arch: x86-64</span>
         <span id="status-problems" class="status-item clickable">Errors: 0</span>
         <span id="status-cycles" class="status-item">Cycles: 0</span>
-        <span id="status-steps" class="status-item">Step: 0 / 0</span>
       </div>
       <div class="status-right">
         <span id="status-bp" class="status-item">Breakpoints: 0</span>
@@ -534,39 +369,66 @@
     </footer>
   </div>
 
-  <!-- ==================== COMMAND PALETTE ==================== -->
-  <div id="command-palette" class="modal-backdrop hidden">
-    <div class="palette-box">
-      <input id="palette-input" type="text" placeholder="Type a command or filename..." />
-      <ul id="palette-list" class="palette-list"></ul>
-    </div>
-  </div>
-
-  <!-- ==================== SHORTCUTS MODAL ==================== -->
-  <div id="help-modal" class="modal-backdrop hidden">
-    <div class="help-box">
+  <!-- ==================== SUBMISSION PDF & PREMIUM MODAL ==================== -->
+  <div id="pdf-modal" class="modal-backdrop hidden">
+    <div class="pdf-modal-box">
       <div class="help-header">
-        <h3>Keyboard Shortcuts</h3>
-        <button id="help-close">✕</button>
+        <h3>Practical Submission PDF Export</h3>
+        <button id="pdf-modal-close">&times;</button>
       </div>
-      <div class="help-content">
-        <ul>
-          <li><kbd>F5</kbd> Run Program</li>
-          <li><kbd>F10</kbd> Step Forward</li>
-          <li><kbd>Shift+F10</kbd> Step Back</li>
-          <li><kbd>Shift+F5</kbd> Reset CPU</li>
-          <li><kbd>Ctrl+Enter</kbd> Assemble &amp; Load</li>
-          <li><kbd>Ctrl+S</kbd> Save File</li>
-          <li><kbd>Ctrl+F</kbd> Find &amp; Replace</li>
-          <li><kbd>Ctrl+/</kbd> Toggle Comment</li>
-          <li><kbd>Ctrl+Space</kbd> Autocomplete</li>
-          <li><kbd>Ctrl+Shift+P</kbd> Quick Access</li>
-        </ul>
+
+      <div class="pdf-modal-body">
+        <div class="pdf-form-row">
+          <label>Practical / Problem Statement</label>
+          <select id="pdf-practical-select" class="ide-input"></select>
+        </div>
+
+        <div id="pdf-custom-ps-wrap" class="pdf-form-row hidden">
+          <label>Custom Problem Statement</label>
+          <textarea id="pdf-custom-ps" class="ide-input" rows="2" placeholder="Enter your problem statement..."></textarea>
+        </div>
+
+        <div class="pdf-meta-grid">
+          <div class="pdf-form-row">
+            <label>Student Name (Optional)</label>
+            <input id="pdf-student-name" class="ide-input" type="text" placeholder="e.g. Aarav Sharma" />
+          </div>
+          <div class="pdf-form-row">
+            <label>Roll No. / PRN (Optional)</label>
+            <input id="pdf-student-roll" class="ide-input" type="text" placeholder="e.g. 24101045" />
+          </div>
+        </div>
+
+        <div class="pdf-preview-summary">
+          <div><strong>Format Order:</strong> Academic Header &rarr; Problem Statement (PS) &rarr; Code &rarr; Output (O/P)</div>
+          <div id="pdf-content-stats" class="pdf-stats"></div>
+        </div>
+
+        <!-- Paywall box (shown when not yet unlocked) -->
+        <div id="pdf-paywall-card" class="pdf-paywall-card">
+          <div class="paywall-head">
+            <div>
+              <div class="paywall-title">Premium Submission PDF</div>
+              <div class="paywall-sub">Download properly formatted A4 PDF with PS, Code &amp; verified Console Output</div>
+            </div>
+            <div class="paywall-price">&#8377;49</div>
+          </div>
+          <div id="upi-info-row" class="upi-info-row hidden"></div>
+          <div class="paywall-actions">
+            <button id="btn-buy-premium" class="btn-premium-buy">Buy Premium (&#8377;49)</button>
+          </div>
+        </div>
+
+        <!-- Download action (shown once unlocked) -->
+        <div id="pdf-unlocked-card" class="pdf-unlocked-card hidden">
+          <span class="unlocked-badge">&#10003; Premium Unlocked</span>
+          <button id="btn-download-pdf" class="btn-premium-buy">Download Formatted PDF</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <input id="hidden-file-input" type="file" accept=".asm,.txt,.s" class="hidden" />
+  <input id="hidden-file-input" type="file" accept=".asm,.s,.txt" class="hidden" />
   <script src="/app.js"></script>
 </body>
 </html>
